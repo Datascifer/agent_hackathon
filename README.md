@@ -20,7 +20,8 @@ Open http://localhost:8000. The demo is static and trains on the visitor's devic
 | `docs/app.mjs` | Editing, retraining, comparisons, and saved run view |
 | `docs/classifier.mjs` | TF–IDF text features, weighted nearest-neighbor routing, and evaluation |
 | `docs/data.mjs` | 150 synthetic training examples, three editable rows, and the 36 public test questions |
-| `docs/autoscientist-run.json` | Pending status or real saved run predictions |
+| `docs/autoscientist-data.json` | Generated walkthrough with the 120 documented label repairs |
+| `docs/autoscientist-run.json` | Optional real recipe proposals and saved run predictions |
 
 The two routing scores count correct service assignments out of 30 routable requests. A separate count shows how often the helper declined the six unclear or out-of-scope requests. Every browser score is computed from the active model and the frozen public test set. The examples are fictional, and the category names are simplified for this demo.
 
@@ -32,7 +33,7 @@ Set **Settings → Pages → Source** to **GitHub Actions**. The [Pages workflow
 
 The [311 pilot](experiments/autoscientist-311/README.md) includes the paired training uploads, frozen public questions, and run instructions.
 
-The saved run view displays a pending status until actual outputs are available. To load a recorded run, update `docs/autoscientist-run.json` with these fields:
+The walkthrough displays the data and evaluation questions immediately. Actual proposals and results can be published independently. To load a recorded run, update `docs/autoscientist-run.json` with these fields:
 
 | Field | Format |
 | --- | --- |
@@ -40,8 +41,9 @@ The saved run view displays a pending status until actual outputs are available.
 | `baseModel` | Name and version of the base model |
 | `summary` | How the two runs were configured and compared. State whether the recipe changed. |
 | `changes` | Array of strings describing the documented changes |
-| `predictions` | Object keyed by every ID in `EVALUATION` in `docs/data.mjs`. Each value has a `before` and `after` label. |
+| `predictions` | Object keyed by every ID in `EVALUATION` in `docs/data.mjs`. Each value has a `before` and `after` label, or `null` for an invalid response. Optional `beforeRaw` and `afterRaw` strings preserve the answers as returned. |
+| `proposedRecipes` | Optional object with `before` and `after` objects. Use public values from the actual proposals for any of these fields: `model`, `algorithm`, `epochs`, `learningRate`, `loraRank`, `iterations`. This field also works with `"status": "pending"`, before there are scored checkpoints. |
 
-Use the label IDs `streetlight`, `parks`, `sanitation`, `roads`, `water`, and `unsure`. Run both versions on the public evaluation questions and record the resulting labels. The page derives metrics from these predictions, using the same scoring as the browser demo. Keep event challenge questions, credentials, and private training data out of the public repository.
+Use the label IDs `streetlight`, `parks`, `sanitation`, `roads`, `water`, and `unsure`. Run both versions on the public evaluation questions and record the resulting labels. The page derives metrics from these predictions, using the same scoring as the browser demo. Invalid responses count as errors. Keep event challenge questions, credentials, and private training data out of the public repository.
 
 The hero photograph is AI-generated.

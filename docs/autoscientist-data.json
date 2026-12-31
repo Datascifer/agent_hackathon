@@ -1,0 +1,725 @@
+{
+  "rowsPerDataset": 1260,
+  "examples": [
+    {
+      "trainingLine": 254,
+      "request": "The city lamp beside the delivery entrance never illuminates the sidewalk.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 589,
+      "request": "On the walk home, the bulb on the freestanding curbside fixture was dead again.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 755,
+      "request": "Pedestrians are walking in darkness beneath the failed municipal lamp at the junction.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 1,
+      "request": "The basketball court in the park has damaged fencing.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 2,
+      "request": "The storm sewer is backing up into the gutter.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 3,
+      "request": "A bench in the park is missing a wooden slat.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 4,
+      "request": "From a note left at the front desk: “All four garbage carts still have their contents after the routine pickup.”",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 5,
+      "request": "The road surface has crumbled in the bus lane.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 6,
+      "request": "During my walk I received this request: The sanitation crew missed the alley behind our building again.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 7,
+      "request": "What service should handle the following message? A pothole at the merge taper needs a fresh asphalt patch.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 8,
+      "request": "Here is the message from the building’s front desk: A section of blacktop fell away, leaving a hole that jolts passing buses.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 9,
+      "request": "During my walk I received this request: The holiday collection truck left our bundled cardboard behind.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 10,
+      "request": "There is loose pavement around a deep road hole.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 11,
+      "request": "What service should handle the following message? A steady stream of clear water is emerging from a crack below street level.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 13,
+      "request": "Here is the message from the building’s front desk: The light on the public lamp pole has been cycling since the storm.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 14,
+      "request": "The park fountain stopped working.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 15,
+      "request": "What service should handle the following message? The surface of the right-turn pocket has cracked into a sizeable hole.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 16,
+      "request": "Here is the message from the building’s front desk: There is a constant trickle from a suspected leak in the underground public supply pipe.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 17,
+      "request": "During my walk I received this request: A damaged public water pipe is feeding a small stream across the lane.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 18,
+      "request": "What service should handle the following message? A newly replaced lamppost does not switch on with its neighbors.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 19,
+      "request": "Here is the message from the building’s front desk: A street inlet filled with silt is sending rain runoff toward the storefronts.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 21,
+      "request": "A broken water main is flooding the intersection.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 22,
+      "request": "A resident sent this report: A wheel is missing from the rolling gate at a park entrance.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 24,
+      "request": "From a note left at the front desk: “Park staff need to clear a fallen tree from the picnic lawn.”",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 25,
+      "request": "Could you route this for me? A drain below the hill has stopped taking water during heavy rain.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 26,
+      "request": "The overhead street lamp never turns on after dusk.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 27,
+      "request": "There is a torn seam on the public splash-pad surface.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 28,
+      "request": "I want to open a service request. Here is the description: The surface of the right-turn pocket has cracked into a sizeable hole.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 29,
+      "request": "Could you route this for me? The city street fixture is stuck on through daylight hours.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 31,
+      "request": "A resident sent this report: The regular garbage collection missed every address on this side of the avenue.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 33,
+      "request": "A resident sent this report: The drain opening at the curb keeps overflowing even after the rain eases.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 34,
+      "request": "A resident sent this report: A round hole has developed just after the speed bump in the road.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 35,
+      "request": "A street lamp flashes rapidly for the first hour after dark.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 36,
+      "request": "A resident sent this report: The sanitation crew missed the alley behind our building again.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 37,
+      "request": "During my walk I received this request: The crew skipped the correctly set-out metal and glass recycling.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 38,
+      "request": "From a note left at the front desk: “The street fixture is intact but has no working light at dusk.”",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 39,
+      "request": "I’m reporting the following. The sanitation crew missed the alley behind our building again.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 40,
+      "request": "The taxi hit an asphalt crater near the junction.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 42,
+      "request": "The bulb in the municipal lamp needs replacing.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 43,
+      "request": "Garbage bags are still sitting at the curb.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 46,
+      "request": "I’m reporting the following. The blacktop is missing in a wheel-sized patch at the stop line.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 47,
+      "request": "I’m reporting the following. A repaired hole in the lane has reopened with a raised edge.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 48,
+      "request": "Here is the message from the building’s front desk: A wheel is missing from the rolling gate at a park entrance.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 49,
+      "request": "I’m reporting the following. The roadway drainage slot is plugged and needs clearing.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 50,
+      "request": "From a note left at the front desk: “The sewer access point gives off a strong odor and is leaking dirty water.”",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 51,
+      "request": "A resident sent this report: Residents put recycling out on time and the collection crew never came.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 52,
+      "request": "During my walk I received this request: The road patch beside the curb lane has sunk into a sharp-edged depression.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 53,
+      "request": "A resident sent this report: The sewer access point gives off a strong odor and is leaking dirty water.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 54,
+      "request": "For the city helpline, I wrote down the following: The public lighting pole at the end of the block needs a new bulb.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 55,
+      "request": "I spoke with a neighbor, who said: “The street fixture is intact but has no working light at dusk.”",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 58,
+      "request": "During my walk I received this request: Rain cannot drain at the low point because the grate is clogged with litter.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 59,
+      "request": "A drain on this block has backed up for days.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 60,
+      "request": "A resident sent this report: A handrail is loose on the steps to the park overlook.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 61,
+      "request": "I’m reporting the following. A blocked stormwater inlet is sending runoff around the curb cut.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 62,
+      "request": "From a note left at the front desk: “The roadway drainage slot is plugged and needs clearing.”",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 63,
+      "request": "From a note left at the front desk: “Cars bottom out on a deep defect in the asphalt at the turn.”",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 64,
+      "request": "Here is the message from the building’s front desk: The collection truck took one cart but missed our second cart.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 65,
+      "request": "Please forward this to the appropriate team. A wheel is missing from the rolling gate at a park entrance.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 66,
+      "request": "The sewer access point gives off a strong odor and is leaking dirty water.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 68,
+      "request": "Here is the message from the building’s front desk: The blacktop is missing in a wheel-sized patch at the stop line.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 69,
+      "request": "I’m reporting the following. A handrail is loose on the steps to the park overlook.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 70,
+      "request": "Nobody picked up our recycling bins.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 71,
+      "request": "From a note left at the front desk: “A circular hole has worn through the blacktop at the approach to the signal.”",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 72,
+      "request": "A sewer grate is overflowing.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 74,
+      "request": "Here is the message from the building’s front desk: The roadway has a new cavity where a patch broke up during the freeze.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 75,
+      "request": "I spoke with a neighbor, who said: “There is a large depression where the road surface broke apart.”",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 76,
+      "request": "A loose board is sticking out of a park bench.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 77,
+      "request": "What service should handle the following message? The scheduled compost collection skipped the whole row of houses.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 78,
+      "request": "For the city helpline, I wrote down the following: The park’s climbing frame has a handhold that spins.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 79,
+      "request": "I’m reporting the following. The road patch beside the curb lane has sunk into a sharp-edged depression.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 80,
+      "request": "I want to open a service request. Here is the description: There is a large depression where the road surface broke apart.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 81,
+      "request": "Here is the message from the building’s front desk: Several pedestrian-route lamps are too dim to illuminate the pavement.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 82,
+      "request": "Please forward this to the appropriate team. The building’s recycling container remains unemptied after the truck visit.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 84,
+      "request": "During my walk I received this request: The community park footbridge has a loose plank.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 85,
+      "request": "Please forward this to the appropriate team. A sunken hole on the access road is catching the wheels of bicycles.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 86,
+      "request": "The cardboard recycling was left behind.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 87,
+      "request": "Please forward this to the appropriate team. The backrest on a park bench is loose enough to move by hand.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 88,
+      "request": "What service should handle the following message? A wheel is missing from the rolling gate at a park entrance.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 89,
+      "request": "A resident sent this report: A damaged public water pipe is feeding a small stream across the lane.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 90,
+      "request": "Could you route this for me? There is a patch of missing asphalt across the center stripe.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 91,
+      "request": "Our trash collection did not happen yesterday.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 92,
+      "request": "The soccer field has a damaged goal.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 93,
+      "request": "From a note left at the front desk: “The public supply line appears to be leaking under the sidewalk.”",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 94,
+      "request": "What service should handle the following message? A sunken hole on the access road is catching the wheels of bicycles.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 95,
+      "request": "I want to open a service request. Here is the description: A repaired hole in the lane has reopened with a raised edge.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 96,
+      "request": "For the city helpline, I wrote down the following: A repaired hole in the lane has reopened with a raised edge.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 99,
+      "request": "I want to open a service request. Here is the description: A new bulb is needed in the municipal light outside the clinic.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 100,
+      "request": "A resident sent this report: A street lamp emits a dim orange pulse instead of its usual steady light.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 101,
+      "request": "Please forward this to the appropriate team. A handrail is loose on the steps to the park overlook.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 102,
+      "request": "A resident sent this report: The building’s recycling container remains unemptied after the truck visit.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 103,
+      "request": "For the city helpline, I wrote down the following: A park sign has fallen off its mounting post.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 104,
+      "request": "The latch on the playground entrance broke.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 105,
+      "request": "A resident sent this report: Cars bottom out on a deep defect in the asphalt at the turn.",
+      "messy": "water",
+      "clean": "roads"
+    },
+    {
+      "trainingLine": 106,
+      "request": "I want to open a service request. Here is the description: Several screws are sticking out of a wooden park playhouse.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 107,
+      "request": "The public bocce court has a damaged boundary board.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 109,
+      "request": "From a note left at the front desk: “A park sign has fallen off its mounting post.”",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 110,
+      "request": "I want to open a service request. Here is the description: The roadway drainage slot is plugged and needs clearing.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 113,
+      "request": "Here is the message from the building’s front desk: The descending ramp is dark because the city lamp above it failed.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 114,
+      "request": "For the city helpline, I wrote down the following: The city street fixture is stuck on through daylight hours.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 116,
+      "request": "For the city helpline, I wrote down the following: A damaged public water pipe is feeding a small stream across the lane.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 117,
+      "request": "For the city helpline, I wrote down the following: Please arrange collection of the covered trash cart left behind this morning.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 118,
+      "request": "I spoke with a neighbor, who said: “A park sign has fallen off its mounting post.”",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 120,
+      "request": "Could you route this for me? Water from the city pipe is seeping up near the curb.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 121,
+      "request": "The street drain fills and floods the curb.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 122,
+      "request": "Could you route this for me? A volleyball post came out of the ground at the recreation field.",
+      "messy": "sanitation",
+      "clean": "parks"
+    },
+    {
+      "trainingLine": 123,
+      "request": "Please forward this to the appropriate team. A street inlet filled with silt is sending rain runoff toward the storefronts.",
+      "messy": "streetlight",
+      "clean": "water"
+    },
+    {
+      "trainingLine": 125,
+      "request": "What service should handle the following message? The city street fixture is stuck on through daylight hours.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 130,
+      "request": "Please forward this to the appropriate team. The diffuser on a curbside lamp is hanging by one clip.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 131,
+      "request": "A resident sent this report: The light on the public lamp pole has been cycling since the storm.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 136,
+      "request": "For the city helpline, I wrote down the following: A roadway light is pointed into the sky after its mounting shifted.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 139,
+      "request": "I spoke with a neighbor, who said: “Our green organics cart still needs its scheduled emptying.”",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 142,
+      "request": "Could you route this for me? A street lamp emits a dim orange pulse instead of its usual steady light.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 146,
+      "request": "I want to open a service request. Here is the description: The sanitation truck passed the trash pickup point without stopping.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 150,
+      "request": "Could you route this for me? The sanitation truck passed the trash pickup point without stopping.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 153,
+      "request": "Could you route this for me? Our green organics cart still needs its scheduled emptying.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 154,
+      "request": "An overhead lamp turns itself off every twenty seconds.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 155,
+      "request": "I spoke with a neighbor, who said: “The sanitation truck passed the trash pickup point without stopping.”",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 157,
+      "request": "Here is the message from the building’s front desk: The holiday collection truck left our bundled cardboard behind.",
+      "messy": "roads",
+      "clean": "sanitation"
+    },
+    {
+      "trainingLine": 160,
+      "request": "Could you route this for me? A new bulb is needed in the municipal light outside the clinic.",
+      "messy": "parks",
+      "clean": "streetlight"
+    },
+    {
+      "trainingLine": 163,
+      "request": "For the city helpline, I wrote down the following: The crew skipped the correctly set-out metal and glass recycling.",
+      "messy": "roads",
+      "clean": "sanitation"
+    }
+  ]
+}
