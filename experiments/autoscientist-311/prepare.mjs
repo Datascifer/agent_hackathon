@@ -225,3 +225,17 @@ for (const [name, records] of Object.entries({
   writeFileSync(new URL(name + '.jsonl', import.meta.url),
     records.map(record => JSON.stringify(record)).join('\n') + '\n');
 }
+
+const repairIds = new Set(EDITABLE.map(row => row.id));
+const examples = [
+  ...changes.filter(change => repairIds.has(change.id)),
+  ...changes.filter(change => !repairIds.has(change.id)),
+].map(({ trainingLine, messy, clean }) => ({
+  trainingLine,
+  request: ordered[trainingLine - 1].text,
+  messy,
+  clean,
+}));
+
+writeFileSync(new URL('../../docs/autoscientist-data.json', import.meta.url),
+  JSON.stringify({ rowsPerDataset: clean.length, examples }, null, 2) + '\n');

@@ -9,6 +9,18 @@ const editInputs = new Map();
 let baseline;
 let retrainedModel;
 let runRequest;
+let runDataRequest;
+let savedRun;
+let trainingExamples = [];
+const runSteps = [...document.querySelectorAll('.run-step')];
+const recipeFields = {
+  model: 'Base model',
+  algorithm: 'Training method',
+  epochs: 'Epochs',
+  learningRate: 'Learning rate',
+  loraRank: 'LoRA rank',
+  iterations: 'Iteration budget',
+};
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -60,7 +72,7 @@ function predictionCard(before, after, beforeTitle, afterTitle) {
   for (const [title, label] of values) {
     const item = element('div');
     const accuracy = title === 'Expected' ? '' : label === before.label ? 'correct' : 'incorrect';
-    item.append(element('dt', title), element('dd', LABELS[label], accuracy));
+    item.append(element('dt', title), element('dd', LABELS[label] ?? 'Invalid response', accuracy));
     details.append(item);
   }
   let status = 'Same answer';
@@ -88,23 +100,59 @@ function renderComparison(result, edits) {
   $('try-result').textContent = '';
 }
 
-function runNotice(title, message) {
+function notice(target, title, message) {
   const card = element('div', undefined, 'panel');
-  card.append(element('h2', title), element('p', message, 'result-note'));
-  $('run-results').replaceChildren(card);
+  card.append(element('h3', title, 'run-status-title'), element('p', message, 'score-note'));
+  $(target).replaceChildren(card);
+}
+
+function labelPair(before, after) {
+  const labels = element('dl', undefined, 'run-detail');
+  for (const [title, value] of [['Messy data', before], ['Clean data', after]]) {
+    const group = element('div');
+    group.append(element('dt', title), element('dd', value));
+    labels.append(group);
+  }
+  return labels;
+}
+
+function renderTrainingExample() {
+  const example = trainingExamples[$('run-example').selectedIndex];
+  if (!example) return;
+  const card = element('article', undefined, 'panel case');
+  card.append(
+    element('p', example.request),
+    labelPair(LABELS[example.messy], LABELS[example.clean]),
+    element('p', 'Line ' + example.trainingLine + ' in both datasets', 'case-status'),
+  );
+  $('run-example-card').replaceChildren(card);
+}
+
+function renderTrainingData(data) {
+  trainingExamples = data.examples;
+  $('run-data-summary').textContent = data.rowsPerDataset.toLocaleString('en-US') +
+    ' synthetic examples in each dataset. ' + trainingExamples.length +
+    ' labels were deliberately changed in the messy version. The requests and row order match.';
+  $('run-example').replaceChildren(...trainingExamples.map((example, index) => {
+    const short = example.request.length > 62 ? example.request.slice(0, 59) + '…' : example.request;
+    return element('option', (index + 1) + '. ' + short);
+  }));
+  $('run-example').disabled = false;
+  renderTrainingExample();
 }
 
 function parseRun(run) {
-  if (run?.status === 'pending') return null;
+  if (run?.status === 'pending') return run;
   if (run?.status !== 'recorded' || typeof run.baseModel !== 'string' || !run.baseModel.trim() ||
       typeof run.summary !== 'string' || !run.summary.trim() || !Array.isArray(run.changes) ||
       !run.changes.length || run.changes.some(change => typeof change !== 'string' || !change.trim()) ||
       !run.predictions || Object.keys(run.predictions).length !== EVALUATION.length) {
     throw new Error('Incomplete run report');
   }
+  const isPrediction = value => value === null || Object.hasOwn(LABELS, value);
   for (const { id } of EVALUATION) {
     const pair = Object.hasOwn(run.predictions, id) && run.predictions[id];
-    if (!pair || !Object.hasOwn(LABELS, pair.before) || !Object.hasOwn(LABELS, pair.after)) {
+    if (!pair || !isPrediction(pair.before) || !isPrediction(pair.after)) {
       throw new Error('Missing evaluation prediction for ' + id);
     }
   }
@@ -116,31 +164,95 @@ function parseRun(run) {
   return { ...run, before: readPredictions('before'), after: readPredictions('after') };
 }
 
-function renderRun(run) {
-  if (!run) {
-    runNotice('Run pending', 'The results will appear here once the AutoScientist experiment has been run and scored.');
+function renderRunRecipe(run) {
+  const setting = value => typeof value === 'number' || typeof value === 'string' && value.trim() ?
+    String(value) : 'Unavailable';
+  const rows = Object.entries(recipeFields).flatMap(([field, title]) => {
+    const before = setting(run.proposedRecipes?.before?.[field]);
+    const after = setting(run.proposedRecipes?.after?.[field]);
+    if (before === 'Unavailable' && after === 'Unavailable') return [];
+    const row = element('div', undefined, 'run-setting');
+    row.append(element('h3', title), labelPair(before, after));
+    return [row];
+  });
+  if (!rows.length) {
+    notice('run-recipe-results', 'Proposal pending',
+      'The planned pilot uses a shared base model, LoRA fine-tuning, one iteration per run, and no extra training rows. The actual proposal will appear here when it is available.');
     return;
   }
-  const metrics = element('div', undefined, 'metrics');
-  metrics.append(metric('Starting run', run.before), metric('Adapted run', run.after));
-  const changes = element('ul');
-  changes.append(...run.changes.map(change => element('li', change)));
-  const cases = element('div', undefined, 'cases');
-  cases.append(...FEATURED_IDS.map(id => predictionCard(
-    run.before.predictions.find(row => row.id === id),
-    run.after.predictions.find(row => row.id === id),
-    'Starting run',
-    'Adapted run',
-  )));
-  $('run-results').replaceChildren(
-    element('p', 'Base model: ' + run.baseModel, 'result-note'),
-    element('p', run.summary, 'result-note'),
-    metrics,
-    element('h2', 'Changes recorded', 'section-title'),
-    changes,
-    element('h2', 'Saved test answers', 'section-title'),
-    cases,
+  const card = element('div', undefined, 'panel');
+  card.append(element('h3', 'Proposed by AutoScientist', 'run-status-title'), ...rows);
+  $('run-recipe-results').replaceChildren(card);
+}
+
+function renderRunQuestion() {
+  const question = EVALUATION.find(row => row.id === $('run-question').value);
+  if (savedRun?.status !== 'recorded') {
+    const card = element('article', undefined, 'panel case');
+    card.append(element('p', question.text), element('p', 'Expected answer: ' + LABELS[question.label], 'case-status'));
+    $('run-question-card').replaceChildren(card);
+    return;
+  }
+  const card = predictionCard(
+    savedRun.before.predictions.find(row => row.id === question.id),
+    savedRun.after.predictions.find(row => row.id === question.id),
+    'Model trained on messy data',
+    'Model trained on clean data',
   );
+  const pair = savedRun.predictions[question.id];
+  if (typeof pair.beforeRaw === 'string' || typeof pair.afterRaw === 'string') {
+    const raw = element('details', undefined, 'raw-response');
+    raw.append(element('summary', 'Read the raw responses'));
+    for (const [title, response] of [['Messy data', pair.beforeRaw], ['Clean data', pair.afterRaw]]) {
+      if (typeof response === 'string') raw.append(element('p', title + ': ' + response));
+    }
+    card.append(raw);
+  }
+  $('run-question-card').replaceChildren(card);
+}
+
+function renderRun(run) {
+  savedRun = run;
+  renderRunRecipe(run);
+  if (run.status === 'pending') {
+    notice('run-results', 'Run pending', 'Browse the 36 evaluation questions now. Both models’ answers and scores will appear here once the checkpoints have been evaluated.');
+  } else {
+    const metrics = element('div', undefined, 'metrics');
+    metrics.append(metric('Model trained on messy data', run.before), metric('Model trained on clean data', run.after));
+    const changes = element('ul');
+    changes.append(...run.changes.map(change => element('li', change)));
+    $('run-results').replaceChildren(
+      element('p', 'Base model: ' + run.baseModel, 'result-note'),
+      element('p', run.summary, 'result-note'),
+      metrics,
+      element('h3', 'Changes recorded', 'run-status-title'),
+      changes,
+    );
+  }
+  renderRunQuestion();
+}
+
+function showRunStep(id, focus = true) {
+  const buttons = [...document.querySelectorAll('[data-run-step]')];
+  const index = runSteps.findIndex(panel => panel.id === id);
+  runSteps.forEach((panel, position) => {
+    panel.hidden = position !== index;
+    if (panel.hidden) buttons[position].removeAttribute('aria-current');
+    else buttons[position].setAttribute('aria-current', 'step');
+  });
+  const next = $('next-run-step');
+  next.hidden = index === runSteps.length - 1;
+  if (!next.hidden) {
+    next.dataset.next = runSteps[index + 1].id;
+    next.firstChild.textContent = index === 0 ? 'Review the recipe ' : 'Compare the model answers ';
+  }
+  if (focus) runSteps[index].querySelector('h2').focus();
+}
+
+async function loadPublicJson(path) {
+  const response = await fetch(new URL(path, import.meta.url));
+  if (!response.ok) throw new Error('Walkthrough data unavailable');
+  return response.json();
 }
 
 document.querySelectorAll('.sample-report').forEach(quote => {
@@ -205,19 +317,43 @@ $('try-form').addEventListener('submit', event => {
     'The browser helper says: ' + LABELS[retrainedModel.predict(question)] : 'Enter a request first.';
 });
 
-$('open-run').addEventListener('click', async () => {
-  showStep('autoscientist');
-  runNotice('Loading saved results', 'Checking for the AutoScientist run.');
-  try {
-    runRequest ??= fetch(new URL('./autoscientist-run.json', import.meta.url)).then(response => {
-      if (!response.ok) throw new Error('Run report unavailable');
-      return response.json();
-    }).then(parseRun);
-    renderRun(await runRequest);
-  } catch {
-    runRequest = undefined;
-    runNotice('Results unavailable', 'The run report could not be loaded. You can still return to your browser results.');
-  }
+$('run-question').replaceChildren(...EVALUATION.map(row => {
+  const option = element('option', row.text);
+  option.value = row.id;
+  return option;
+}));
+$('run-example').addEventListener('change', renderTrainingExample);
+$('run-question').addEventListener('change', renderRunQuestion);
+document.querySelectorAll('[data-run-step]').forEach(button => {
+  button.addEventListener('click', () => showRunStep(button.dataset.runStep));
+});
+$('next-run-step').addEventListener('click', event => showRunStep(event.currentTarget.dataset.next));
+
+document.querySelectorAll('[data-open-run]').forEach(button => {
+  button.addEventListener('click', () => {
+    $('back-to-results').hidden = button.id !== 'open-run';
+    $('run-question').value = openingCase.id;
+    showRunStep('run-data', false);
+    showStep('autoscientist');
+    renderRunQuestion();
+
+    runDataRequest ??= loadPublicJson('./autoscientist-data.json');
+    runDataRequest.then(renderTrainingData).catch(() => {
+      runDataRequest = undefined;
+      $('run-data-summary').textContent = 'The examples could not be loaded. The full datasets are linked below.';
+    });
+
+    if (!savedRun) {
+      notice('run-recipe-results', 'Loading the recipe', 'Checking for a saved proposal.');
+      notice('run-results', 'Loading saved results', 'Checking for the AutoScientist run.');
+    }
+    runRequest ??= loadPublicJson('./autoscientist-run.json').then(parseRun);
+    runRequest.then(renderRun).catch(() => {
+      runRequest = undefined;
+      notice('run-recipe-results', 'Recipe unavailable', 'The saved run report could not be loaded.');
+      notice('run-results', 'Results unavailable', 'The saved run report could not be loaded.');
+    });
+  });
 });
 
 $('restart').addEventListener('click', () => {

@@ -145,3 +145,32 @@ select, input { padding: 9px 10px; border: 1px solid #aaa79b; border-radius: 5px
 @media (forced-colors: active) {
   .progress li[aria-current] { border-color: Highlight; }
 }
+
+.text-button { background: transparent; color: var(--accent-dark); }
+.text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.run-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.run-nav button { min-height: 48px; padding: 8px 12px; background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; text-align: left; font-size: 14px; font-weight: 700; }
+.run-nav button span { margin-right: 6px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.run-nav button[aria-current] { color: var(--accent-dark); border-bottom-color: var(--accent); }
+.run-nav button:hover { background: #efeae0; }
+.run-step > .section-title:focus { outline: none; }
+.run-select { max-width: 530px; margin: 14px 0 10px; }
+.run-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.run-detail dt { color: var(--muted); font-size: 13px; }
+.run-detail dd { margin: 3px 0 0; font-weight: 680; overflow-wrap: anywhere; }
+.run-detail + .run-detail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.run-card-status { font-size: 13px; color: var(--muted); }
+.run-step > :is(.panel, #run-results) { margin-top: 12px; }
+#run-results .metrics { margin-top: 12px; }
+.case .raw-response { margin: 12px 0 0; font-size: 13px; }
+.raw-response p { margin: 6px 0 0; font-weight: 450; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 660px) {
+  .run-nav button { padding-inline: 5px; font-size: 12px; }
+  .run-nav button span { display: block; margin-bottom: 2px; }
+}
+.run-status-title { margin: 0 0 5px; font-size: 15px; }
+#run-results > .run-status-title { margin-top: 14px; }
+.run-setting + .run-setting { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.run-setting h3 { margin: 0 0 4px; font-size: 14px; }

@@ -13,7 +13,7 @@ Run two supervised fine-tunes on the same base model and 311 routing task. Start
 
 Each upload contains 1,260 synthetic prompt/completion rows, 210 per label. There are 162 seed requests and 1,098 template variants. The pilot tests a narrow routing task and the scored questions are public demo examples. Report the sample size alongside the scores. The six abstention test questions cover unclear and out-of-scope requests. Their expected label is `unsure`.
 
-The test IDs match the live demo. Keep the test file out of both training uploads, augmentation inputs, and AutoScientist's model selection. Several browser training requests were rewritten for this experiment because they were close to the public test wording. Regenerate the four files with `node experiments/autoscientist-311/prepare.mjs` from the repository root.
+The test IDs match the live demo. Keep the test file out of both training uploads, augmentation inputs, and AutoScientist's model selection. Several browser training requests were rewritten for this experiment because they were close to the public test wording. Regenerate the datasets, change log, and public walkthrough data with `node experiments/autoscientist-311/prepare.mjs` from the repository root.
 
 ## Run the experiment
 
@@ -24,6 +24,6 @@ The test IDs match the live demo. Keep the test file out of both training upload
 
 ## Publish real predictions
 
-Use the existing [run report format](../../README.md#add-the-real-autoscientist-run). Put the model and recipe comparison in `summary`, the actual data and recipe changes in `changes`, and pair the messy and repaired predictions by held-out ID. The site calculates routing accuracy out of 30 and correct abstentions out of six. If a checkpoint produces invalid outputs without a constrained decoder, extend the report and scorer to represent invalid responses before publishing. Treating them as `unsure` would inflate the abstention score.
+Use the existing [run report format](../../README.md#add-the-real-autoscientist-run). Put the model and recipe comparison in `summary`, the actual data and recipe changes in `changes`, and pair the messy and repaired predictions by held-out ID. The site calculates routing accuracy out of 30 and correct abstentions out of six. Record invalid outputs as `null` and retain their text in `beforeRaw` or `afterRaw`. Treating them as `unsure` would inflate the abstention score. When proposals are available, use `proposedRecipes` to show them in the walkthrough even before the runs finish.
 
 Ask the Adaption contact to confirm training access and credits for two runs, expected turnaround, whether both runs can use the same resolved recipe and seed, and whether hosted inference is available for the adapted checkpoints or we should budget a serving environment for both downloads. The public docs already describe the upload format, training minimums, SDK training calls, and checkpoint export.
