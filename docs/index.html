@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f7f1">
+  <meta name="description" content="Fix a few examples, retrain a 311 helper, and see what changes. An interactive vibeFORWARD M3 demo.">
+  <title>Same model, different data | vibeFORWARD M3</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="vibeFORWARD M3 home">
+        <span class="brand-mark" aria-hidden="true"></span><span>vibe<strong>FORWARD</strong> <span class="brand-edition">M3</span></span>
+      </a>
+      <span class="header-label">Same model, different data</span>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <nav aria-label="Demo progress" class="progress">
+      <ol>
+        <li aria-current="step"><span>01</span> Intro</li>
+        <li><span>02</span> Baseline</li>
+        <li><span>03</span> Fix data</li>
+        <li><span>04</span> Compare</li>
+        <li><span>05</span> AutoScientist</li>
+      </ol>
+    </nav>
+    <noscript>This demo needs JavaScript to train the helper on your device.</noscript>
+    <section id="intro" class="step">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="kicker"><span aria-hidden="true"></span> THE 311 DEMO</p>
+          <h1 tabindex="-1">A streetlight<br>is out<span class="accent">.</span></h1>
+          <p class="hero-question">Who should fix it?</p>
+          <p class="lede">Imagine you help route 311 requests. An AI helper learns where to send them by looking at examples. If those examples point to the wrong team, it can learn the same mistake.</p>
+          <p class="lede">See how the helper answers, fix a few examples, and see what changes.</p>
+          <button id="start" class="button primary" type="button">See how it answers <span aria-hidden="true">→</span></button>
+        </div>
+        <figure class="hero-visual">
+          <img src="./assets/streetlight.webp" alt="An unlit streetlight on a brownstone-lined street at dusk" width="900" height="860" fetchpriority="high">
+          <figcaption><span>311 REQUEST</span> “The streetlight outside my building has been out all week.”</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="baseline" class="step workbench" hidden>
+      <h1 tabindex="-1">Where did it go?</h1>
+      <p class="lede">The helper learned from 150 examples. Here’s how it handled the streetlight report and the rest of the test set.</p>
+      <div class="report">
+        <span>311 REQUEST</span>
+        <blockquote class="sample-report"></blockquote>
+      </div>
+      <div class="baseline-results">
+        <div class="panel"><h2>The helper said</h2><p id="baseline-answer" class="answer"></p></div>
+        <div class="panel"><h2>Expected answer</h2><p id="baseline-expected" class="answer"></p></div>
+      </div>
+      <p id="baseline-score" class="score-note"></p>
+      <div class="actions">
+        <button class="button primary" type="button" data-go="repair">Look at the training examples <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+    <section id="repair" class="step workbench" hidden>
+      <h1 tabindex="-1">Fix the examples.</h1>
+      <p class="lede">Here are three examples the helper learned from. Choose where each report should go, then train again.</p>
+      <div class="report compact">
+        <span>TEST REQUEST</span>
+        <blockquote class="sample-report"></blockquote>
+      </div>
+      <form id="repair-form">
+        <div id="edit-list" class="edit-list"></div>
+        <div class="actions edit-actions">
+          <button class="button primary" type="submit">Train with my fixes <span aria-hidden="true">→</span></button>
+          <p id="edit-count" class="score-note" role="status"></p>
+        </div>
+      </form>
+    </section>
+    <section id="compare" class="step workbench" hidden>
+      <h1 tabindex="-1">What changed?</h1>
+      <p id="comparison-summary" class="lede"></p>
+      <div id="scores" class="metrics"></div>
+      <h2 class="section-title">Five test requests</h2>
+      <div id="comparison-cases" class="cases"></div>
+      <details class="try-box">
+        <summary>Try your own 311 question</summary>
+        <form id="try-form">
+          <label for="question">Describe a problem for the browser helper.</label>
+          <div class="try-controls">
+            <input id="question" type="text" maxlength="280" required placeholder="e.g. The garbage truck skipped our block">
+            <button type="submit" class="button secondary">Route this request</button>
+          </div>
+          <p id="try-result" class="try-result" role="status"></p>
+        </form>
+      </details>
+      <div class="actions">
+        <button class="button primary" id="open-run" type="button">Explore AutoScientist <span aria-hidden="true">→</span></button>
+        <button class="button secondary" type="button" data-go="repair">Edit examples again</button>
+      </div>
+    </section>
+    <section id="autoscientist" class="step workbench" hidden>
+      <h1 tabindex="-1">The larger experiment.</h1>
+      <p class="lede">AutoScientist can adapt a language model by iterating on the training data and how the model is trained. The planned run uses the same 311 routing task.</p>
+      <div class="report compact">
+        <span>TEST REQUEST</span>
+        <blockquote class="sample-report"></blockquote>
+      </div>
+      <div id="run-results" aria-live="polite"></div>
+      <div class="actions">
+        <button class="button secondary" type="button" data-go="compare">← Back to your results</button>
+        <button class="button secondary" id="restart" type="button">Start over</button>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer wrap">
+    <span>vibe<strong>FORWARD</strong> M3</span>
+    <span>Sample requests · Unofficial 311 demo</span>
+  </footer>
+</body>
+</html>

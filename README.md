@@ -1,1 +1,45 @@
-# agent_hackathon
+# Agent Hackathon
+
+**Same model, different data** is a 311-style demo for vibeFORWARD M3. See where a sample request goes, repair the examples that taught the helper, retrain, and compare answers on the same questions.
+
+## Run the demo
+
+From the repository root:
+
+```sh
+python3 -m http.server 8000 --directory docs
+```
+
+Open http://localhost:8000. The demo is static and trains on the visitor's device. It needs no API key, backend, installation, or external fonts. The free-text exercise also runs locally.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `docs/index.html`, `docs/styles.css`, `docs/assets/` | Step-by-step demo and visual assets |
+| `docs/app.mjs` | Editing, retraining, comparisons, and saved run view |
+| `docs/classifier.mjs` | TF–IDF text features, weighted nearest-neighbor routing, and evaluation |
+| `docs/data.mjs` | 150 synthetic training examples, three editable rows, and the 36 public test questions |
+| `docs/autoscientist-run.json` | Pending status or real saved run predictions |
+
+The two routing scores count correct service assignments out of 30 routable requests. A separate count shows how often the helper declined the six unclear or out-of-scope requests. Every browser score is computed from the active model and the frozen public test set. The examples are fictional, and the category names are simplified for this demo.
+
+## Publish on GitHub Pages
+
+Once merged, select **Settings → Pages → Deploy from a branch → main → /docs → Save**. The relative asset paths work on a project site, and the `.nojekyll` file allows GitHub Pages to serve the static source directly.
+
+## Add the real AutoScientist run
+
+The saved run view displays a pending status until actual outputs are available. To load a recorded run, update `docs/autoscientist-run.json` with these fields:
+
+| Field | Format |
+| --- | --- |
+| `status` | `"recorded"` |
+| `baseModel` | Name and version of the base model |
+| `summary` | How the two runs were configured and compared. State whether the recipe changed. |
+| `changes` | Array of strings describing the documented changes |
+| `predictions` | Object keyed by every ID in `EVALUATION` in `docs/data.mjs`. Each value has a `before` and `after` label. |
+
+Use the label IDs `streetlight`, `parks`, `sanitation`, `roads`, `water`, and `unsure`. Run both versions on the public evaluation questions and record the resulting labels. The page derives metrics from these predictions, using the same scoring as the browser demo. Keep event challenge questions, credentials, and private training data out of the public repository.
+
+The hero photograph is AI-generated.
