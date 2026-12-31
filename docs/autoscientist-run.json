@@ -1,3 +1,19 @@
 {
-  "status": "pending"
+  "status": "pending",
+  "proposedRecipes": {
+    "after": {
+      "model": "Qwen/Qwen3.5-4B",
+      "algorithm": "LoRA",
+      "epochs": 1,
+      "learningRate": 0.00005,
+      "loraRank": 16
+    },
+    "before": {
+      "model": "Qwen/Qwen3.5-4B",
+      "algorithm": "LoRA",
+      "epochs": 1,
+      "learningRate": 0.00005,
+      "loraRank": 16
+    }
+  }
 }
