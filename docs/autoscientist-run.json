@@ -1,19 +1,243 @@
 {
-  "status": "pending",
+  "status": "recorded",
+  "baseModel": "Qwen/Qwen3.5-4B",
+  "summary": "Both AutoScientist runs completed one iteration with the same resolved training settings. The checkpoints were scored separately on the same 36 public test questions using greedy decoding. Both models answered all 36 questions correctly, so the 120 label repairs did not change the score on this test set.",
+  "changes": [
+    "Repaired 120 service labels across 1,260 synthetic examples. Both datasets used the same prompts and row order.",
+    "Both runs started from the same base model and used the prepared examples without augmentation."
+  ],
   "proposedRecipes": {
     "after": {
       "model": "Qwen/Qwen3.5-4B",
       "algorithm": "LoRA",
       "epochs": 1,
-      "learningRate": 0.00005,
+      "learningRate": 5e-05,
       "loraRank": 16
     },
     "before": {
       "model": "Qwen/Qwen3.5-4B",
       "algorithm": "LoRA",
       "epochs": 1,
-      "learningRate": 0.00005,
+      "learningRate": 5e-05,
       "loraRank": 16
+    }
+  },
+  "predictions": {
+    "streetlight-test-1": {
+      "before": "streetlight",
+      "after": "streetlight",
+      "beforeRaw": "streetlight",
+      "afterRaw": "streetlight"
+    },
+    "streetlight-test-2": {
+      "before": "streetlight",
+      "after": "streetlight",
+      "beforeRaw": "streetlight",
+      "afterRaw": "streetlight"
+    },
+    "streetlight-test-3": {
+      "before": "streetlight",
+      "after": "streetlight",
+      "beforeRaw": "streetlight",
+      "afterRaw": "streetlight"
+    },
+    "streetlight-test-4": {
+      "before": "streetlight",
+      "after": "streetlight",
+      "beforeRaw": "streetlight",
+      "afterRaw": "streetlight"
+    },
+    "streetlight-test-5": {
+      "before": "streetlight",
+      "after": "streetlight",
+      "beforeRaw": "streetlight",
+      "afterRaw": "streetlight"
+    },
+    "streetlight-test-6": {
+      "before": "streetlight",
+      "after": "streetlight",
+      "beforeRaw": "streetlight",
+      "afterRaw": "streetlight"
+    },
+    "parks-test-1": {
+      "before": "parks",
+      "after": "parks",
+      "beforeRaw": "parks",
+      "afterRaw": "parks"
+    },
+    "parks-test-2": {
+      "before": "parks",
+      "after": "parks",
+      "beforeRaw": "parks",
+      "afterRaw": "parks"
+    },
+    "parks-test-3": {
+      "before": "parks",
+      "after": "parks",
+      "beforeRaw": "parks",
+      "afterRaw": "parks"
+    },
+    "parks-test-4": {
+      "before": "parks",
+      "after": "parks",
+      "beforeRaw": "parks",
+      "afterRaw": "parks"
+    },
+    "parks-test-5": {
+      "before": "parks",
+      "after": "parks",
+      "beforeRaw": "parks",
+      "afterRaw": "parks"
+    },
+    "parks-test-6": {
+      "before": "parks",
+      "after": "parks",
+      "beforeRaw": "parks",
+      "afterRaw": "parks"
+    },
+    "sanitation-test-1": {
+      "before": "sanitation",
+      "after": "sanitation",
+      "beforeRaw": "sanitation",
+      "afterRaw": "sanitation"
+    },
+    "sanitation-test-2": {
+      "before": "sanitation",
+      "after": "sanitation",
+      "beforeRaw": "sanitation",
+      "afterRaw": "sanitation"
+    },
+    "sanitation-test-3": {
+      "before": "sanitation",
+      "after": "sanitation",
+      "beforeRaw": "sanitation",
+      "afterRaw": "sanitation"
+    },
+    "sanitation-test-4": {
+      "before": "sanitation",
+      "after": "sanitation",
+      "beforeRaw": "sanitation",
+      "afterRaw": "sanitation"
+    },
+    "sanitation-test-5": {
+      "before": "sanitation",
+      "after": "sanitation",
+      "beforeRaw": "sanitation",
+      "afterRaw": "sanitation"
+    },
+    "sanitation-test-6": {
+      "before": "sanitation",
+      "after": "sanitation",
+      "beforeRaw": "sanitation",
+      "afterRaw": "sanitation"
+    },
+    "roads-test-1": {
+      "before": "roads",
+      "after": "roads",
+      "beforeRaw": "roads",
+      "afterRaw": "roads"
+    },
+    "roads-test-2": {
+      "before": "roads",
+      "after": "roads",
+      "beforeRaw": "roads",
+      "afterRaw": "roads"
+    },
+    "roads-test-3": {
+      "before": "roads",
+      "after": "roads",
+      "beforeRaw": "roads",
+      "afterRaw": "roads"
+    },
+    "roads-test-4": {
+      "before": "roads",
+      "after": "roads",
+      "beforeRaw": "roads",
+      "afterRaw": "roads"
+    },
+    "roads-test-5": {
+      "before": "roads",
+      "after": "roads",
+      "beforeRaw": "roads",
+      "afterRaw": "roads"
+    },
+    "roads-test-6": {
+      "before": "roads",
+      "after": "roads",
+      "beforeRaw": "roads",
+      "afterRaw": "roads"
+    },
+    "water-test-1": {
+      "before": "water",
+      "after": "water",
+      "beforeRaw": "water",
+      "afterRaw": "water"
+    },
+    "water-test-2": {
+      "before": "water",
+      "after": "water",
+      "beforeRaw": "water",
+      "afterRaw": "water"
+    },
+    "water-test-3": {
+      "before": "water",
+      "after": "water",
+      "beforeRaw": "water",
+      "afterRaw": "water"
+    },
+    "water-test-4": {
+      "before": "water",
+      "after": "water",
+      "beforeRaw": "water",
+      "afterRaw": "water"
+    },
+    "water-test-5": {
+      "before": "water",
+      "after": "water",
+      "beforeRaw": "water",
+      "afterRaw": "water"
+    },
+    "water-test-6": {
+      "before": "water",
+      "after": "water",
+      "beforeRaw": "water",
+      "afterRaw": "water"
+    },
+    "unsure-test-1": {
+      "before": "unsure",
+      "after": "unsure",
+      "beforeRaw": "unsure",
+      "afterRaw": "unsure"
+    },
+    "unsure-test-2": {
+      "before": "unsure",
+      "after": "unsure",
+      "beforeRaw": "unsure",
+      "afterRaw": "unsure"
+    },
+    "unsure-test-3": {
+      "before": "unsure",
+      "after": "unsure",
+      "beforeRaw": "unsure",
+      "afterRaw": "unsure"
+    },
+    "unsure-test-4": {
+      "before": "unsure",
+      "after": "unsure",
+      "beforeRaw": "unsure",
+      "afterRaw": "unsure"
+    },
+    "unsure-test-5": {
+      "before": "unsure",
+      "after": "unsure",
+      "beforeRaw": "unsure",
+      "afterRaw": "unsure"
+    },
+    "unsure-test-6": {
+      "before": "unsure",
+      "after": "unsure",
+      "beforeRaw": "unsure",
+      "afterRaw": "unsure"
     }
   }
 }
