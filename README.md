@@ -30,6 +30,8 @@ Set **Settings → Pages → Source** to **GitHub Actions**. The [Pages workflow
 
 ## Add the real AutoScientist run
 
+The [311 pilot](experiments/autoscientist-311/README.md) includes the paired training uploads, frozen public questions, and run instructions.
+
 The saved run view displays a pending status until actual outputs are available. To load a recorded run, update `docs/autoscientist-run.json` with these fields:
 
 | Field | Format |
