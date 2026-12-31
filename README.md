@@ -26,7 +26,7 @@ The two routing scores count correct service assignments out of 30 routable requ
 
 ## Publish on GitHub Pages
 
-Once merged, select **Settings → Pages → Deploy from a branch → main → /docs → Save**. The relative asset paths work on a project site, and the `.nojekyll` file allows GitHub Pages to serve the static source directly.
+Set **Settings → Pages → Source** to **GitHub Actions**. The [Pages workflow](.github/workflows/pages.yml) publishes the contents of `docs/` when that folder or the workflow changes on `main`. You can also run it manually from the **Actions** tab by selecting `main`. The deployment link appears in the workflow run.
 
 ## Add the real AutoScientist run
 
