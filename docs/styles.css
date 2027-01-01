@@ -318,3 +318,10 @@ select, input { padding: 9px 10px; border: 1px solid #aaa79b; border-radius: 5px
 
 .run-explanation h4 { margin: 8px 0 2px; font-size: 13px; }
 .run-explanation p { margin: 0; max-width: 75ch; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+.run-evaluation-picker { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; }
+.run-evaluation-picker .button { min-height: 38px; padding: 7px 10px; }
+.run-evaluation-picker .button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.challenge-breakdown { margin: 13px 0; padding: 10px 12px; background: #efeae0; border-radius: 5px; font-size: 14px; line-height: 1.5; }
+.challenge-breakdown span { color: var(--muted); }
+.case .case-explanation { margin: 8px 0 0; color: var(--muted); font-size: 13px; font-weight: 450; line-height: 1.45; }

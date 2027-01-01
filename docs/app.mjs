@@ -11,6 +11,7 @@ let retrainedModel;
 let runRequest;
 let runDataRequest;
 let savedRun;
+let activeEvaluation;
 let trainingExamples = [];
 const runSteps = [...document.querySelectorAll('.run-step')];
 const runButtons = [...document.querySelectorAll('[data-run-step]')];
@@ -152,23 +153,42 @@ function parseRun(run) {
   if (run?.status === 'pending') return run;
   if (run?.status !== 'recorded' || typeof run.baseModel !== 'string' || !run.baseModel.trim() ||
       typeof run.summary !== 'string' || !run.summary.trim() || !Array.isArray(run.changes) ||
-      !run.changes.length || run.changes.some(change => typeof change !== 'string' || !change.trim()) ||
-      !run.predictions || Object.keys(run.predictions).length !== EVALUATION.length) {
+      !run.changes.length || run.changes.some(change => typeof change !== 'string' || !change.trim())) {
     throw new Error('Incomplete run report');
   }
-  const isPrediction = value => value === null || Object.hasOwn(LABELS, value);
-  for (const { id } of EVALUATION) {
-    const pair = Object.hasOwn(run.predictions, id) && run.predictions[id];
-    if (!pair || !isPrediction(pair.before) || !isPrediction(pair.after)) {
+  const original = scoreRunEvaluation(EVALUATION, run.predictions);
+  let harder;
+  if (run.harder) {
+    const { questions, predictions, summary } = run.harder;
+    if (!Array.isArray(questions) || !questions.length ||
+        questions.some(row => typeof row?.id !== 'string' || typeof row.text !== 'string' ||
+          !row.id || !row.text.trim() || !Object.hasOwn(LABELS, row.label)) ||
+        new Set(questions.map(row => row.id)).size !== questions.length ||
+        typeof summary !== 'string' || !summary.trim()) {
+      throw new Error('Incomplete harder evaluation report');
+    }
+    harder = { ...scoreRunEvaluation(questions, predictions), summary };
+  }
+  return { ...run, original, harder };
+}
+
+function scoreRunEvaluation(questions, predictions) {
+  const validLabel = label => label === null || Object.hasOwn(LABELS, label);
+  if (!predictions || Object.keys(predictions).length !== questions.length) {
+    throw new Error('Missing evaluation predictions');
+  }
+  for (const { id } of questions) {
+    const pair = Object.hasOwn(predictions, id) && predictions[id];
+    if (!pair || !validLabel(pair.before) || !validLabel(pair.after)) {
       throw new Error('Missing evaluation prediction for ' + id);
     }
   }
   // Saved predictions share the same scoring rules as the browser run.
-  const readPredictions = side => summarize(EVALUATION.map(question => ({
+  const score = side => summarize(questions.map(question => ({
     ...question,
-    prediction: run.predictions[question.id][side],
+    prediction: predictions[question.id][side],
   })));
-  return { ...run, before: readPredictions('before'), after: readPredictions('after') };
+  return { questions, predictions, before: score('before'), after: score('after') };
 }
 
 function renderRunRecipe(run) {
@@ -238,7 +258,7 @@ function questionMatrix(run, shared) {
   const instructions = shared ?
     'Both models gave the same answers. Pick a numbered square to see their shared answer.' :
     'Pick a numbered square to compare the answers. The top mark is for the model trained with label mistakes. The bottom mark is for the model trained with corrected labels.';
-  matrix.append(element('h3', 'Try any of the ' + EVALUATION.length + ' questions', 'run-status-title'),
+  matrix.append(element('h3', 'Try any of the ' + run.questions.length + ' questions', 'run-status-title'),
     element('p', instructions, 'score-note'));
   const legend = element('div', undefined, 'matrix-legend');
   for (const [label, correct] of [['Correct', true], ['Incorrect', false]]) {
@@ -250,8 +270,8 @@ function questionMatrix(run, shared) {
   }
   matrix.append(legend);
   for (const [title, rows] of [
-    ['Requests with a clear team', EVALUATION.filter(row => row.label !== 'unsure')],
-    ['Requests it shouldn’t guess at', EVALUATION.filter(row => row.label === 'unsure')],
+    ['Requests with a clear team', run.questions.filter(row => row.label !== 'unsure')],
+    ['Requests it shouldn’t guess at', run.questions.filter(row => row.label === 'unsure')],
   ]) {
     const cells = element('div', undefined, 'matrix-cells');
     rows.forEach((row, index) => {
@@ -282,24 +302,36 @@ function questionMatrix(run, shared) {
 }
 
 function renderRunQuestion() {
-  const question = EVALUATION.find(row => row.id === $('run-question').value);
-  for (const cell of $('run-results').querySelectorAll('[data-question]')) {
+  const questions = activeEvaluation?.questions ?? EVALUATION;
+  const question = questions.find(row => row.id === $('run-question').value) ?? questions[0];
+  for (const cell of $('run-question-map').querySelectorAll('[data-question]')) {
     cell.setAttribute('aria-pressed', String(cell.dataset.question === question.id));
   }
-  if (savedRun?.status !== 'recorded') {
+  if (!activeEvaluation) {
     const card = element('article', undefined, 'panel case');
     card.append(element('p', question.text), element('p', 'Expected answer: ' + LABELS[question.label], 'case-status'));
     $('run-question-card').replaceChildren(card);
     return;
   }
-  const pair = savedRun.predictions[question.id];
+  const pair = activeEvaluation.predictions[question.id];
   const card = predictionCard(
-    savedRun.before.predictions.find(row => row.id === question.id),
-    savedRun.after.predictions.find(row => row.id === question.id),
+    activeEvaluation.before.predictions.find(row => row.id === question.id),
+    activeEvaluation.after.predictions.find(row => row.id === question.id),
     'Trained with label mistakes',
     'Trained with corrected labels',
     predictionsAgree(pair),
   );
+  if (!predictionsAgree(pair)) {
+    const onlyCorrected = pair.after === question.label && pair.before !== question.label;
+    const onlyOriginal = pair.before === question.label && pair.after !== question.label;
+    card.querySelector('.case-status').textContent = onlyCorrected ?
+      'Only the model with corrected examples got this right.' : onlyOriginal ?
+      'Only the model with mistakes in its examples got this right.' :
+      pair.before === pair.after ? 'Both models returned an invalid answer.' : 'The models gave different answers.';
+  }
+  if (typeof question.explanation === 'string' && question.explanation.trim()) {
+    card.append(element('p', question.explanation, 'case-explanation'));
+  }
   if (typeof pair.beforeRaw === 'string' || typeof pair.afterRaw === 'string') {
     const raw = element('details', undefined, 'raw-response');
     raw.append(element('summary', 'See what each model returned'));
@@ -314,46 +346,86 @@ function renderRunQuestion() {
 function renderRun(run) {
   savedRun = run;
   renderRunRecipe(run);
+  $('run-evaluation-picker').hidden = !run.harder;
   $('run-context-details').hidden = run.status !== 'recorded';
   if (run.status === 'pending') {
+    activeEvaluation = undefined;
+    $('run-question-map').replaceChildren();
+    resetRunQuestions(EVALUATION, openingCase.id);
     notice('run-results', 'Run pending', 'Browse the 36 evaluation questions now. Both models’ answers and scores will appear here once the checkpoints have been evaluated.');
-  } else {
-    const metrics = element('div', undefined, 'metrics run-scorecards');
-    metrics.append(runScorecard('With mistakes in the examples', run.before),
-      runScorecard('With corrected examples', run.after));
-    const allMatched = EVALUATION.every(row => predictionsAgree(run.predictions[row.id]));
-    const changes = element('ul');
-    changes.append(...run.changes.map(change => element('li', change)));
-    const heading = $('run-answers').querySelector('h2');
-    const allCorrect = allMatched && run.before.correctRoutes === run.before.routeCount &&
-      run.before.avoidedGuesses === run.before.ambiguousCount;
-    heading.textContent = allCorrect ? 'Both versions got every question right' :
-      allMatched ? 'Both versions gave the same answers' : 'Here’s how the answers compared';
-    heading.classList.add('result-title');
-    const testNote = 'We asked both versions the same ' + EVALUATION.length + ' questions they hadn’t trained on.';
-    $('run-results').replaceChildren(
-      element('p', allCorrect ? testNote + ' Fixing the labels didn’t raise the score on this test.' : testNote, 'score-note'),
-      metrics,
-      questionMatrix(run, allMatched),
-    );
-    if (Array.isArray(run.comparisonExplanation) && run.comparisonExplanation.length) {
-      const explanation = element('section', undefined, 'panel run-explanation');
-      const title = element('h3', 'Why did the first helper improve?', 'run-status-title');
-      title.id = 'run-explanation-title';
-      explanation.setAttribute('aria-labelledby', title.id);
-      explanation.append(title);
-      for (const part of run.comparisonExplanation) {
-        explanation.append(element('h4', part.title), element('p', part.text));
-      }
-      $('run-results').insertBefore(explanation, $('run-results').querySelector('.run-matrix'));
-    }
-    $('run-context').replaceChildren(
-      element('p', 'Base model: ' + run.baseModel, 'result-note'),
-      element('p', run.summary, 'result-note'),
-      element('h3', 'Changes recorded', 'run-status-title'),
-      changes,
-    );
+    renderRunQuestion();
+    return;
   }
+  if (run.harder) $('show-harder-questions').textContent = 'Harder questions (' + run.harder.questions.length + ')';
+  showRunEvaluation(run.harder ? 'harder' : 'original');
+}
+
+function resetRunQuestions(questions, initialId) {
+  $('run-question').replaceChildren(...questions.map(row => {
+    const option = element('option', row.text);
+    option.value = row.id;
+    return option;
+  }));
+  $('run-question').value = initialId;
+}
+
+function showRunEvaluation(name) {
+  const run = savedRun[name];
+  activeEvaluation = run;
+  const isHarder = name === 'harder';
+  $('show-harder-questions').setAttribute('aria-pressed', isHarder);
+  $('show-original-questions').setAttribute('aria-pressed', !isHarder);
+  const differences = run.questions.filter(row => {
+    const pair = run.predictions[row.id];
+    return pair.before !== pair.after;
+  });
+  const allMatched = run.questions.every(row => predictionsAgree(run.predictions[row.id]));
+  const allCorrect = allMatched && run.before.correctRoutes === run.before.routeCount &&
+    run.before.avoidedGuesses === run.before.ambiguousCount;
+  const heading = $('run-answers').querySelector('h2');
+  heading.textContent = allCorrect ? 'Both versions got every question right' :
+    allMatched ? 'Both versions gave the same answers' : 'Here’s how the answers compared';
+  heading.classList.add('result-title');
+
+  const metrics = element('div', undefined, 'metrics run-scorecards');
+  metrics.append(runScorecard('With mistakes in the examples', run.before),
+    runScorecard('With corrected examples', run.after));
+  const testNote = 'We asked both versions the same ' + run.questions.length + ' questions they hadn’t trained on.';
+  const note = isHarder ?
+    testNote + ' These requests use less direct wording, mention other services, or leave out key details.' :
+    allCorrect ? testNote + ' Fixing the labels didn’t raise the score on this test.' : testNote;
+  $('run-results').replaceChildren(element('p', note, 'score-note'), metrics);
+  if (isHarder) {
+    const originalOnly = differences.filter(row => run.predictions[row.id].before === row.label).length;
+    const repairedOnly = differences.filter(row => run.predictions[row.id].after === row.label).length;
+    const breakdown = element('p', undefined, 'challenge-breakdown');
+    breakdown.append(
+      element('strong', differences.length === 1 ? '1 answer differed. ' : differences.length + ' answers differed. '),
+      element('span', repairedOnly + ' right only with corrected labels · ' + originalOnly + ' right only with label mistakes.'),
+    );
+    $('run-results').append(breakdown);
+  } else if (Array.isArray(savedRun.comparisonExplanation) && savedRun.comparisonExplanation.length) {
+    const explanation = element('section', undefined, 'panel run-explanation');
+    const title = element('h3', 'Why did the first helper improve?', 'run-status-title');
+    title.id = 'run-explanation-title';
+    explanation.setAttribute('aria-labelledby', title.id);
+    explanation.append(title);
+    for (const part of savedRun.comparisonExplanation) {
+      explanation.append(element('h4', part.title), element('p', part.text));
+    }
+    $('run-results').append(explanation);
+  }
+  $('run-question-map').replaceChildren(questionMatrix(run, allMatched));
+
+  const changes = element('ul');
+  changes.append(...savedRun.changes.map(change => element('li', change)));
+  $('run-context').replaceChildren(
+    element('p', 'Base model: ' + savedRun.baseModel, 'result-note'),
+    element('p', isHarder ? run.summary : savedRun.summary, 'result-note'),
+    element('h3', 'Changes recorded', 'run-status-title'),
+    changes,
+  );
+  resetRunQuestions(run.questions, differences[0]?.id ?? run.questions[0].id);
   renderRunQuestion();
 }
 
@@ -459,14 +531,12 @@ $('try-form').addEventListener('submit', event => {
     'The browser helper says: ' + LABELS[retrainedModel.predict(question)] : 'Enter a request first.';
 });
 
-$('run-question').replaceChildren(...EVALUATION.map(row => {
-  const option = element('option', row.text);
-  option.value = row.id;
-  return option;
-}));
+resetRunQuestions(EVALUATION, openingCase.id);
+$('show-harder-questions').addEventListener('click', () => showRunEvaluation('harder'));
+$('show-original-questions').addEventListener('click', () => showRunEvaluation('original'));
 $('run-example').addEventListener('change', renderTrainingExample);
 $('run-question').addEventListener('change', renderRunQuestion);
-$('run-results').addEventListener('click', event => {
+$('run-question-map').addEventListener('click', event => {
   const cell = event.target.closest('[data-question]');
   if (!cell) return;
   $('run-question').value = cell.dataset.question;
@@ -509,7 +579,6 @@ document.addEventListener('visibilitychange', () => {
 document.querySelectorAll('[data-open-run]').forEach(button => {
   button.addEventListener('click', () => {
     $('back-to-results').hidden = button.id !== 'open-run';
-    $('run-question').value = openingCase.id;
     stopReplay();
     showRunStep('run-data', false);
     showStep('autoscientist');

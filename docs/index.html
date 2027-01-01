@@ -135,12 +135,17 @@
       </section>
       <section id="run-answers" class="run-step" hidden>
         <h2 class="section-title" tabindex="-1">Did the fixes change the answers?</h2>
+        <div class="run-evaluation-picker" id="run-evaluation-picker" role="group" aria-label="Choose a set of test questions" hidden>
+          <button type="button" class="button secondary" id="show-harder-questions" aria-pressed="false">Harder questions</button>
+          <button type="button" class="button secondary" id="show-original-questions" aria-pressed="false">Original questions (36)</button>
+        </div>
         <div id="run-results" aria-live="polite"></div>
         <div class="select-wrap run-select">
           <label for="run-question">Pick a question to compare</label>
           <select id="run-question"></select>
         </div>
         <div id="run-question-card" aria-live="polite"></div>
+        <div id="run-question-map"></div>
         <details class="run-context" id="run-context-details" hidden>
           <summary>Read the experiment details</summary>
           <div id="run-context"></div>
