@@ -67,14 +67,12 @@ function metric(title, result) {
   return card;
 }
 
-function predictionCard(before, after, beforeTitle, afterTitle) {
+function predictionCard(before, after, beforeTitle, afterTitle, shared = false) {
   const card = element('article', undefined, 'case panel');
-  const details = element('dl');
-  const values = [
-    [beforeTitle, before.prediction],
-    [afterTitle, after.prediction],
-    ['Expected', before.label],
-  ];
+  const details = element('dl', undefined, shared ? 'shared-answer' : '');
+  const values = shared ? [['Both models answered', before.prediction]] :
+    [[beforeTitle, before.prediction], [afterTitle, after.prediction]];
+  values.push(['Expected', before.label]);
   for (const [title, label] of values) {
     const item = element('div');
     const accuracy = title === 'Expected' ? '' : label === before.label ? 'correct' : 'incorrect';
@@ -86,7 +84,8 @@ function predictionCard(before, after, beforeTitle, afterTitle) {
     status = after.prediction === before.label ? 'Corrected' :
       before.prediction === before.label ? 'Changed to an incorrect answer' : 'Changed answer';
   }
-  card.append(element('p', before.text), details, element('p', status, 'case-status'));
+  card.append(element('p', before.text), details);
+  if (!shared) card.append(element('p', status, 'case-status'));
   return card;
 }
 
@@ -230,10 +229,17 @@ function runScorecard(title, result) {
   return card;
 }
 
-function questionMatrix(run) {
+function predictionsAgree(pair) {
+  return pair.before !== null && pair.before === pair.after;
+}
+
+function questionMatrix(run, shared) {
   const matrix = element('div', undefined, 'run-matrix');
+  const instructions = shared ?
+    'Both models gave the same answers. Pick a numbered square to see their shared answer.' :
+    'Pick a numbered square to compare the answers. The top mark is for the model trained with label mistakes. The bottom mark is for the model trained with corrected labels.';
   matrix.append(element('h3', 'Try any of the ' + EVALUATION.length + ' questions', 'run-status-title'),
-    element('p', 'Pick a numbered square to compare both answers. The top mark is before the fixes. The bottom mark is after the fixes.', 'score-note'));
+    element('p', instructions, 'score-note'));
   const legend = element('div', undefined, 'matrix-legend');
   for (const [label, correct] of [['Correct', true], ['Incorrect', false]]) {
     const item = element('span');
@@ -250,17 +256,23 @@ function questionMatrix(run) {
     const cells = element('div', undefined, 'matrix-cells');
     rows.forEach((row, index) => {
       const predictions = run.predictions[row.id];
-      const correct = [predictions.before === row.label, predictions.after === row.label];
+      const correct = predictions.before === row.label;
+      const repairedCorrect = predictions.after === row.label;
       const cell = element('button', undefined, 'matrix-cell');
       cell.type = 'button';
       cell.dataset.question = row.id;
       cell.setAttribute('aria-pressed', 'false');
-      cell.setAttribute('aria-label', row.text + ' Before fixes: ' + (correct[0] ? 'correct' : 'incorrect') +
-        '. After fixes: ' + (correct[1] ? 'correct' : 'incorrect') + '.');
+      const outcome = shared ?
+        ' Both models ' + (correct ? 'correct.' : 'incorrect.') :
+        ' Model trained with label mistakes: ' + (correct ? 'correct' : 'incorrect') +
+        '. Model trained with corrected labels: ' + (repairedCorrect ? 'correct.' : 'incorrect.');
+      cell.setAttribute('aria-label', row.text + outcome);
       cell.title = row.text;
       cell.append(element('span', String(index + 1)));
-      for (const matched of correct) {
-        cell.append(element('span', undefined, matched ? 'matrix-mark correct' : 'matrix-mark incorrect'));
+      for (const matched of shared ? [correct] : [correct, repairedCorrect]) {
+        const mark = element('span', undefined, matched ? 'matrix-mark correct' : 'matrix-mark incorrect');
+        mark.setAttribute('aria-hidden', 'true');
+        cell.append(mark);
       }
       cells.append(cell);
     });
@@ -280,17 +292,18 @@ function renderRunQuestion() {
     $('run-question-card').replaceChildren(card);
     return;
   }
+  const pair = savedRun.predictions[question.id];
   const card = predictionCard(
     savedRun.before.predictions.find(row => row.id === question.id),
     savedRun.after.predictions.find(row => row.id === question.id),
-    'Learned from examples with mistakes',
-    'Learned from corrected examples',
+    'Trained with label mistakes',
+    'Trained with corrected labels',
+    predictionsAgree(pair),
   );
-  const pair = savedRun.predictions[question.id];
   if (typeof pair.beforeRaw === 'string' || typeof pair.afterRaw === 'string') {
     const raw = element('details', undefined, 'raw-response');
-    raw.append(element('summary', 'Read the raw responses'));
-    for (const [title, response] of [['With mistakes', pair.beforeRaw], ['After the fixes', pair.afterRaw]]) {
+    raw.append(element('summary', 'See what each model returned'));
+    for (const [title, response] of [['Trained with label mistakes', pair.beforeRaw], ['Trained with corrected labels', pair.afterRaw]]) {
       if (typeof response === 'string') raw.append(element('p', title + ': ' + response));
     }
     card.append(raw);
@@ -308,10 +321,7 @@ function renderRun(run) {
     const metrics = element('div', undefined, 'metrics run-scorecards');
     metrics.append(runScorecard('With mistakes in the examples', run.before),
       runScorecard('With corrected examples', run.after));
-    const allMatched = EVALUATION.every(row => {
-      const pair = run.predictions[row.id];
-      return pair.before !== null && pair.before === pair.after;
-    });
+    const allMatched = EVALUATION.every(row => predictionsAgree(run.predictions[row.id]));
     const changes = element('ul');
     changes.append(...run.changes.map(change => element('li', change)));
     const heading = $('run-answers').querySelector('h2');
@@ -324,7 +334,7 @@ function renderRun(run) {
     $('run-results').replaceChildren(
       element('p', allCorrect ? testNote + ' Fixing the labels didn’t raise the score on this test.' : testNote, 'score-note'),
       metrics,
-      questionMatrix(run),
+      questionMatrix(run, allMatched),
     );
     if (Array.isArray(run.comparisonExplanation) && run.comparisonExplanation.length) {
       const explanation = element('section', undefined, 'panel run-explanation');

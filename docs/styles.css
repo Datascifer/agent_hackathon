@@ -93,6 +93,7 @@ select, input { padding: 9px 10px; border: 1px solid #aaa79b; border-radius: 5px
 .cases { display: grid; gap: 8px; }
 .case p { margin: 0 0 10px; font-weight: 680; }
 .case dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; font-size: 13px; }
+.case dl.shared-answer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .case dt { color: var(--muted); }
 .case dd { margin: 2px 0 0; font-weight: 690; }
 .case .correct { color: var(--green); }
