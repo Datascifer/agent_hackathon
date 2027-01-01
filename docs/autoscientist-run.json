@@ -239,5 +239,19 @@
       "beforeRaw": "unsure",
       "afterRaw": "unsure"
     }
-  }
+  },
+  "comparisonExplanation": [
+    {
+      "title": "The helper in your browser",
+      "text": "It looks for similar wording in its 150 examples. Three streetlight examples pointed to Parks maintenance. After we fixed those labels, the same matches pointed the helper to the right team."
+    },
+    {
+      "title": "The two AutoScientist versions",
+      "text": "Both started with an AI that had already learned from a lot of text. Each learned from 1,260 examples for this task, and even the set with mistakes had 1,140 correct labels. That may help explain why both handled these questions well."
+    },
+    {
+      "title": "What this test tells us",
+      "text": "Both versions got every question right, so there was no room for a higher score. Harder questions could help us find out whether the fixes make a difference there."
+    }
+  ]
 }

@@ -304,3 +304,16 @@ select, input { padding: 9px 10px; border: 1px solid #aaa79b; border-radius: 5px
 .recipe-details > summary { cursor: pointer; font-size: 13px; font-weight: 720; }
 .recipe-details .run-setting:first-of-type { margin-top: 12px; }
 .scorecard-line span { max-width: 22ch; }
+
+.run-explanation {
+  margin-top: 14px;
+  border-left: 3px solid var(--accent);
+}
+
+#run-results .run-explanation .run-status-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.run-explanation h4 { margin: 8px 0 2px; font-size: 13px; }
+.run-explanation p { margin: 0; max-width: 75ch; color: var(--muted); font-size: 14px; line-height: 1.5; }

@@ -43,6 +43,7 @@ The walkthrough displays the data and evaluation questions immediately. Actual p
 | `changes` | Array of strings describing the documented changes |
 | `predictions` | Object keyed by every ID in `EVALUATION` in `docs/data.mjs`. Each value has a `before` and `after` label, or `null` for an invalid response. Optional `beforeRaw` and `afterRaw` strings preserve the answers as returned. |
 | `proposedRecipes` | Optional object with `before` and `after` objects. Use public values from the actual proposals for any of these fields: `model`, `algorithm`, `epochs`, `learningRate`, `loraRank`, `iterations`. This field also works with `"status": "pending"`, before there are scored checkpoints. |
+| `comparisonExplanation` | Optional list of `{ "title": "...", "text": "..." }` entries explaining how the browser and recorded results compare. Update or remove it for a different experiment. |
 
 Use the label IDs `streetlight`, `parks`, `sanitation`, `roads`, `water`, and `unsure`. Run both versions on the public evaluation questions and record the resulting labels. The page derives metrics from these predictions, using the same scoring as the browser demo. Invalid responses count as errors. Keep event challenge questions, credentials, and private training data out of the public repository.
 
