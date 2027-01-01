@@ -13,6 +13,11 @@ let runDataRequest;
 let savedRun;
 let trainingExamples = [];
 const runSteps = [...document.querySelectorAll('.run-step')];
+const runButtons = [...document.querySelectorAll('[data-run-step]')];
+const replayDurations = [4500, 5000];
+let activeRunStep = 0;
+let replayTimer;
+let replayPaused = false;
 const recipeFields = {
   model: 'Base model',
   algorithm: 'Training method',
@@ -30,6 +35,7 @@ function element(tag, text, className) {
 }
 
 function showStep(id) {
+  if (id !== 'autoscientist') stopReplay();
   steps.forEach((step, index) => {
     step.hidden = step.id !== id;
     if (step.hidden) progress[index].removeAttribute('aria-current');
@@ -119,10 +125,12 @@ function labelPair(before, after) {
 function renderTrainingExample() {
   const example = trainingExamples[$('run-example').selectedIndex];
   if (!example) return;
-  const card = element('article', undefined, 'panel case');
+  const card = element('article', undefined, 'panel case repair-example');
+  const labels = labelPair(LABELS[example.messy], LABELS[example.clean]);
+  labels.classList.add('repair-labels');
   card.append(
     element('p', example.request),
-    labelPair(LABELS[example.messy], LABELS[example.clean]),
+    labels,
     element('p', 'Line ' + example.trainingLine + ' in both datasets', 'case-status'),
   );
   $('run-example-card').replaceChildren(card);
@@ -130,14 +138,14 @@ function renderTrainingExample() {
 
 function renderTrainingData(data) {
   trainingExamples = data.examples;
-  $('run-data-summary').textContent = data.rowsPerDataset.toLocaleString('en-US') +
-    ' synthetic examples in each dataset. ' + trainingExamples.length +
-    ' labels were deliberately changed in the messy version. The requests and row order match.';
+  $('run-data-summary').textContent = trainingExamples.length + ' labels were repaired across ' +
+    data.rowsPerDataset.toLocaleString('en-US') + ' synthetic requests. Both datasets use the same requests in the same order.';
   $('run-example').replaceChildren(...trainingExamples.map((example, index) => {
     const short = example.request.length > 62 ? example.request.slice(0, 59) + '…' : example.request;
     return element('option', (index + 1) + '. ' + short);
   }));
   $('run-example').disabled = false;
+  $('play-run').disabled = false;
   renderTrainingExample();
 }
 
@@ -167,26 +175,100 @@ function parseRun(run) {
 function renderRunRecipe(run) {
   const setting = value => typeof value === 'number' || typeof value === 'string' && value.trim() ?
     String(value) : 'Unavailable';
-  const rows = Object.entries(recipeFields).flatMap(([field, title]) => {
+  const settings = Object.entries(recipeFields).flatMap(([field, title]) => {
     const before = setting(run.proposedRecipes?.before?.[field]);
     const after = setting(run.proposedRecipes?.after?.[field]);
-    if (before === 'Unavailable' && after === 'Unavailable') return [];
-    const row = element('div', undefined, 'run-setting');
-    row.append(element('h3', title), labelPair(before, after));
-    return [row];
+    return before === 'Unavailable' && after === 'Unavailable' ? [] : [{ title, before, after }];
   });
-  if (!rows.length) {
+  if (!settings.length) {
     notice('run-recipe-results', 'Proposal pending',
       'The planned pilot uses a shared base model, LoRA fine-tuning, one iteration per run, and no extra training rows. The actual proposal will appear here when it is available.');
     return;
   }
   const card = element('div', undefined, 'panel');
-  card.append(element('h3', 'Proposed by AutoScientist', 'run-status-title'), ...rows);
+  const shared = settings.every(row => row.before === row.after);
+  if (shared) {
+    const details = element('dl', undefined, 'shared-recipe');
+    for (const { title, before } of settings) {
+      const setting = element('div');
+      setting.append(element('dt', title), element('dd', before));
+      details.append(setting);
+    }
+    card.append(element('h3', 'Same recipe proposed for both runs', 'run-status-title'), details);
+  } else {
+    card.append(element('h3', 'Proposed by AutoScientist', 'run-status-title'));
+    for (const { title, before, after } of settings) {
+      const row = element('div', undefined, 'run-setting');
+      row.append(element('h3', title), labelPair(before, after));
+      card.append(row);
+    }
+  }
   $('run-recipe-results').replaceChildren(card);
+}
+
+function runScorecard(title, result) {
+  const card = element('section', undefined, 'panel run-scorecard');
+  card.append(element('h3', title));
+  for (const [label, correct, total] of [
+    ['Routed correctly', result.correctRoutes, result.routeCount],
+    ['Correctly declined', result.avoidedGuesses, result.ambiguousCount],
+  ]) {
+    const value = element('p', undefined, 'scorecard-line');
+    value.append(element('span', label), element('strong', correct + '/' + total));
+    const track = element('div', undefined, 'score-track');
+    track.setAttribute('aria-hidden', 'true');
+    const fill = element('span');
+    fill.style.setProperty('--score', total ? correct / total : 0);
+    track.append(fill);
+    card.append(value, track);
+  }
+  return card;
+}
+
+function questionMatrix(run) {
+  const matrix = element('div', undefined, 'run-matrix');
+  matrix.append(element('h3', 'Inspect the ' + EVALUATION.length + ' answers', 'run-status-title'),
+    element('p', 'Select a question to compare. The top mark shows the messy model and the bottom mark shows the clean model.', 'score-note'));
+  const legend = element('div', undefined, 'matrix-legend');
+  for (const [label, correct] of [['Correct', true], ['Incorrect', false]]) {
+    const item = element('span');
+    const mark = element('span', undefined, correct ? 'matrix-mark correct' : 'matrix-mark incorrect');
+    mark.setAttribute('aria-hidden', 'true');
+    item.append(mark, element('span', label));
+    legend.append(item);
+  }
+  matrix.append(legend);
+  for (const [title, rows] of [
+    ['Service routing', EVALUATION.filter(row => row.label !== 'unsure')],
+    ['Unclear or out of scope', EVALUATION.filter(row => row.label === 'unsure')],
+  ]) {
+    const cells = element('div', undefined, 'matrix-cells');
+    rows.forEach((row, index) => {
+      const predictions = run.predictions[row.id];
+      const correct = [predictions.before === row.label, predictions.after === row.label];
+      const cell = element('button', undefined, 'matrix-cell');
+      cell.type = 'button';
+      cell.dataset.question = row.id;
+      cell.setAttribute('aria-pressed', 'false');
+      cell.setAttribute('aria-label', row.text + ' Messy model ' + (correct[0] ? 'correct' : 'incorrect') +
+        '. Clean model ' + (correct[1] ? 'correct' : 'incorrect') + '.');
+      cell.title = row.text;
+      cell.append(element('span', String(index + 1)));
+      for (const matched of correct) {
+        cell.append(element('span', undefined, matched ? 'matrix-mark correct' : 'matrix-mark incorrect'));
+      }
+      cells.append(cell);
+    });
+    matrix.append(element('h4', title, 'matrix-heading'), cells);
+  }
+  return matrix;
 }
 
 function renderRunQuestion() {
   const question = EVALUATION.find(row => row.id === $('run-question').value);
+  for (const cell of $('run-results').querySelectorAll('[data-question]')) {
+    cell.setAttribute('aria-pressed', String(cell.dataset.question === question.id));
+  }
   if (savedRun?.status !== 'recorded') {
     const card = element('article', undefined, 'panel case');
     card.append(element('p', question.text), element('p', 'Expected answer: ' + LABELS[question.label], 'case-status'));
@@ -214,17 +296,26 @@ function renderRunQuestion() {
 function renderRun(run) {
   savedRun = run;
   renderRunRecipe(run);
+  $('run-context-details').hidden = run.status !== 'recorded';
   if (run.status === 'pending') {
     notice('run-results', 'Run pending', 'Browse the 36 evaluation questions now. Both models’ answers and scores will appear here once the checkpoints have been evaluated.');
   } else {
-    const metrics = element('div', undefined, 'metrics');
-    metrics.append(metric('Model trained on messy data', run.before), metric('Model trained on clean data', run.after));
+    const metrics = element('div', undefined, 'metrics run-scorecards');
+    metrics.append(runScorecard('Model trained on messy data', run.before),
+      runScorecard('Model trained on clean data', run.after));
+    const allMatched = EVALUATION.every(row => {
+      const pair = run.predictions[row.id];
+      return pair.before !== null && pair.before === pair.after;
+    });
     const changes = element('ul');
     changes.append(...run.changes.map(change => element('li', change)));
-    $('run-results').replaceChildren(
+    const heading = $('run-answers').querySelector('h2');
+    heading.textContent = allMatched ? 'Same answer on every question' : 'How the predictions compare';
+    heading.classList.add('result-title');
+    $('run-results').replaceChildren(metrics, questionMatrix(run));
+    $('run-context').replaceChildren(
       element('p', 'Base model: ' + run.baseModel, 'result-note'),
       element('p', run.summary, 'result-note'),
-      metrics,
       element('h3', 'Changes recorded', 'run-status-title'),
       changes,
     );
@@ -233,12 +324,12 @@ function renderRun(run) {
 }
 
 function showRunStep(id, focus = true) {
-  const buttons = [...document.querySelectorAll('[data-run-step]')];
   const index = runSteps.findIndex(panel => panel.id === id);
+  activeRunStep = index;
   runSteps.forEach((panel, position) => {
     panel.hidden = position !== index;
-    if (panel.hidden) buttons[position].removeAttribute('aria-current');
-    else buttons[position].setAttribute('aria-current', 'step');
+    if (panel.hidden) runButtons[position].removeAttribute('aria-current');
+    else runButtons[position].setAttribute('aria-current', 'step');
   });
   const next = $('next-run-step');
   next.hidden = index === runSteps.length - 1;
@@ -247,6 +338,23 @@ function showRunStep(id, focus = true) {
     next.firstChild.textContent = index === 0 ? 'Review the recipe ' : 'Compare the model answers ';
   }
   if (focus) runSteps[index].querySelector('h2').focus();
+}
+
+function stopReplay(buttonText = 'Play replay') {
+  window.clearTimeout(replayTimer);
+  replayTimer = undefined;
+  replayPaused = buttonText === 'Resume replay';
+  $('play-run').textContent = buttonText;
+  $('autoscientist').classList.remove('is-replaying');
+}
+
+function advanceReplay() {
+  const duration = replayDurations[activeRunStep];
+  replayTimer = window.setTimeout(() => {
+    showRunStep(runSteps[activeRunStep + 1].id, false);
+    if (activeRunStep === runSteps.length - 1) stopReplay('Play again');
+    else advanceReplay();
+  }, duration);
 }
 
 async function loadPublicJson(path) {
@@ -324,15 +432,51 @@ $('run-question').replaceChildren(...EVALUATION.map(row => {
 }));
 $('run-example').addEventListener('change', renderTrainingExample);
 $('run-question').addEventListener('change', renderRunQuestion);
-document.querySelectorAll('[data-run-step]').forEach(button => {
-  button.addEventListener('click', () => showRunStep(button.dataset.runStep));
+$('run-results').addEventListener('click', event => {
+  const cell = event.target.closest('[data-question]');
+  if (!cell) return;
+  $('run-question').value = cell.dataset.question;
+  renderRunQuestion();
+  $('run-question').focus();
 });
-$('next-run-step').addEventListener('click', event => showRunStep(event.currentTarget.dataset.next));
+for (const button of runButtons) {
+  button.addEventListener('click', () => {
+    stopReplay();
+    showRunStep(button.dataset.runStep);
+  });
+}
+$('next-run-step').addEventListener('click', event => {
+  stopReplay();
+  showRunStep(event.currentTarget.dataset.next);
+});
+$('play-run').addEventListener('click', () => {
+  if (replayTimer !== undefined) {
+    stopReplay('Resume replay');
+    return;
+  }
+  if (!replayPaused) {
+    $('run-example').selectedIndex = 0;
+    renderTrainingExample();
+    showRunStep('run-data', false);
+  }
+  $('play-run').textContent = 'Pause replay';
+  $('autoscientist').classList.add('is-replaying');
+  advanceReplay();
+});
+for (const panel of runSteps) {
+  panel.addEventListener('focusin', () => {
+    if (replayTimer !== undefined) stopReplay('Resume replay');
+  });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && replayTimer !== undefined) stopReplay('Resume replay');
+});
 
 document.querySelectorAll('[data-open-run]').forEach(button => {
   button.addEventListener('click', () => {
     $('back-to-results').hidden = button.id !== 'open-run';
     $('run-question').value = openingCase.id;
+    stopReplay();
     showRunStep('run-data', false);
     showStep('autoscientist');
     renderRunQuestion();
