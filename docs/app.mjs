@@ -326,6 +326,17 @@ function renderRun(run) {
       metrics,
       questionMatrix(run),
     );
+    if (Array.isArray(run.comparisonExplanation) && run.comparisonExplanation.length) {
+      const explanation = element('section', undefined, 'panel run-explanation');
+      const title = element('h3', 'Why did the first helper improve?', 'run-status-title');
+      title.id = 'run-explanation-title';
+      explanation.setAttribute('aria-labelledby', title.id);
+      explanation.append(title);
+      for (const part of run.comparisonExplanation) {
+        explanation.append(element('h4', part.title), element('p', part.text));
+      }
+      $('run-results').insertBefore(explanation, $('run-results').querySelector('.run-matrix'));
+    }
     $('run-context').replaceChildren(
       element('p', 'Base model: ' + run.baseModel, 'result-note'),
       element('p', run.summary, 'result-note'),
