@@ -103,6 +103,13 @@
     <section id="autoscientist" class="step workbench" hidden>
       <h1 tabindex="-1">Inside AutoScientist.</h1>
       <p class="lede">AutoScientist uses the training data to propose a model and a recipe for adapting it. Follow the same 311 task from examples to held-out answers.</p>
+      <div class="replay-toolbar">
+        <div>
+          <h2>Replay the experiment</h2>
+          <p>About 10 seconds</p>
+        </div>
+        <button class="button replay-button" id="play-run" type="button" disabled>Play replay</button>
+      </div>
       <nav class="run-nav" aria-label="AutoScientist walkthrough">
         <button type="button" data-run-step="run-data" aria-current="step"><span>01</span> Training data</button>
         <button type="button" data-run-step="run-recipe"><span>02</span> Recipe</button>
@@ -123,7 +130,7 @@
       </section>
       <section id="run-recipe" class="run-step" hidden>
         <h2 class="section-title" tabindex="-1">Review the training recipe</h2>
-        <p class="score-note">The recipe specifies the starting model and how its parameters will be updated. Reviewing it lets you see what AutoScientist proposed and which settings were held the same across the two runs.</p>
+        <p class="score-note">See the starting model and the settings AutoScientist proposed for each run.</p>
         <div id="run-recipe-results" aria-live="polite"></div>
       </section>
       <section id="run-answers" class="run-step" hidden>
@@ -134,6 +141,10 @@
           <select id="run-question"></select>
         </div>
         <div id="run-question-card" aria-live="polite"></div>
+        <details class="run-context" id="run-context-details" hidden>
+          <summary>Read the experiment details</summary>
+          <div id="run-context"></div>
+        </details>
       </section>
       <div class="actions">
         <button class="button primary" id="next-run-step" type="button">Review the recipe <span aria-hidden="true">→</span></button>
