@@ -62,7 +62,7 @@ function metric(title, result) {
     element('h2', title),
     element('p', result.correctRoutes + ' / ' + result.routeCount, 'metric-value'),
     element('p', 'Routed correctly', 'metric-sub'),
-    element('p', result.avoidedGuesses + ' / ' + result.ambiguousCount + ' unclear or out-of-scope requests declined', 'metric-sub'),
+    element('p', result.avoidedGuesses + ' / ' + result.ambiguousCount + ' times it correctly said “I’m not sure”', 'metric-sub'),
   );
   return card;
 }
@@ -92,9 +92,9 @@ function predictionCard(before, after, beforeTitle, afterTitle) {
 
 function renderComparison(result, edits) {
   const delta = result.correctRoutes - baseline.correctRoutes;
-  const outcome = delta === 0 ? 'The routing score stayed the same.' :
+  const outcome = delta === 0 ? 'The helper got the same number of requests right.' :
     Math.abs(delta) + (delta > 0 ? ' more' : ' fewer') + ' test requests went to the right service.';
-  $('comparison-summary').textContent = 'Same training method and test questions. You changed ' +
+  $('comparison-summary').textContent = 'We asked the same questions again after you changed ' +
     edits.size + (edits.size === 1 ? ' label. ' : ' labels. ') + outcome;
   $('scores').replaceChildren(metric('Before your edits', baseline), metric('After your edits', result));
   $('comparison-cases').replaceChildren(...FEATURED_IDS.map(id => predictionCard(
@@ -114,7 +114,7 @@ function notice(target, title, message) {
 
 function labelPair(before, after) {
   const labels = element('dl', undefined, 'run-detail');
-  for (const [title, value] of [['Messy data', before], ['Clean data', after]]) {
+  for (const [title, value] of [['With mistakes', before], ['After the fixes', after]]) {
     const group = element('div');
     group.append(element('dt', title), element('dd', value));
     labels.append(group);
@@ -138,8 +138,8 @@ function renderTrainingExample() {
 
 function renderTrainingData(data) {
   trainingExamples = data.examples;
-  $('run-data-summary').textContent = trainingExamples.length + ' labels were repaired across ' +
-    data.rowsPerDataset.toLocaleString('en-US') + ' synthetic requests. Both datasets use the same requests in the same order.';
+  $('run-data-summary').textContent = 'We fixed the service labels on ' + trainingExamples.length + ' of ' +
+    data.rowsPerDataset.toLocaleString('en-US') + ' sample requests. The requests themselves stayed the same.';
   $('run-example').replaceChildren(...trainingExamples.map((example, index) => {
     const short = example.request.length > 62 ? example.request.slice(0, 59) + '…' : example.request;
     return element('option', (index + 1) + '. ' + short);
@@ -181,12 +181,14 @@ function renderRunRecipe(run) {
     return before === 'Unavailable' && after === 'Unavailable' ? [] : [{ title, before, after }];
   });
   if (!settings.length) {
-    notice('run-recipe-results', 'Proposal pending',
-      'The planned pilot uses a shared base model, LoRA fine-tuning, one iteration per run, and no extra training rows. The actual proposal will appear here when it is available.');
+    notice('run-recipe-results', 'Training plan pending',
+      'Both versions are set to start with the same AI and learn from the prepared examples. AutoScientist’s proposed settings will appear here when available.');
     return;
   }
   const card = element('div', undefined, 'panel');
   const shared = settings.every(row => row.before === row.after);
+  const exact = element('details', undefined, 'recipe-details');
+  exact.append(element('summary', 'See the exact settings'));
   if (shared) {
     const details = element('dl', undefined, 'shared-recipe');
     for (const { title, before } of settings) {
@@ -194,15 +196,18 @@ function renderRunRecipe(run) {
       setting.append(element('dt', title), element('dd', before));
       details.append(setting);
     }
-    card.append(element('h3', 'Same recipe proposed for both runs', 'run-status-title'), details);
+    card.append(element('h3', 'Same training plan for both versions', 'run-status-title'),
+      element('p', 'AutoScientist picked the same starting AI and the same way for it to learn in both runs.', 'score-note'));
+    exact.append(details);
   } else {
-    card.append(element('h3', 'Proposed by AutoScientist', 'run-status-title'));
+    card.append(element('h3', 'AutoScientist proposed two training plans', 'run-status-title'));
     for (const { title, before, after } of settings) {
       const row = element('div', undefined, 'run-setting');
       row.append(element('h3', title), labelPair(before, after));
-      card.append(row);
+      exact.append(row);
     }
   }
+  card.append(exact);
   $('run-recipe-results').replaceChildren(card);
 }
 
@@ -210,8 +215,8 @@ function runScorecard(title, result) {
   const card = element('section', undefined, 'panel run-scorecard');
   card.append(element('h3', title));
   for (const [label, correct, total] of [
-    ['Routed correctly', result.correctRoutes, result.routeCount],
-    ['Correctly declined', result.avoidedGuesses, result.ambiguousCount],
+    ['Sent to the right team', result.correctRoutes, result.routeCount],
+    ['Said “I’m not sure” when needed', result.avoidedGuesses, result.ambiguousCount],
   ]) {
     const value = element('p', undefined, 'scorecard-line');
     value.append(element('span', label), element('strong', correct + '/' + total));
@@ -227,8 +232,8 @@ function runScorecard(title, result) {
 
 function questionMatrix(run) {
   const matrix = element('div', undefined, 'run-matrix');
-  matrix.append(element('h3', 'Inspect the ' + EVALUATION.length + ' answers', 'run-status-title'),
-    element('p', 'Select a question to compare. The top mark shows the messy model and the bottom mark shows the clean model.', 'score-note'));
+  matrix.append(element('h3', 'Try any of the ' + EVALUATION.length + ' questions', 'run-status-title'),
+    element('p', 'Pick a numbered square to compare both answers. The top mark is before the fixes. The bottom mark is after the fixes.', 'score-note'));
   const legend = element('div', undefined, 'matrix-legend');
   for (const [label, correct] of [['Correct', true], ['Incorrect', false]]) {
     const item = element('span');
@@ -239,8 +244,8 @@ function questionMatrix(run) {
   }
   matrix.append(legend);
   for (const [title, rows] of [
-    ['Service routing', EVALUATION.filter(row => row.label !== 'unsure')],
-    ['Unclear or out of scope', EVALUATION.filter(row => row.label === 'unsure')],
+    ['Requests with a clear team', EVALUATION.filter(row => row.label !== 'unsure')],
+    ['Requests it shouldn’t guess at', EVALUATION.filter(row => row.label === 'unsure')],
   ]) {
     const cells = element('div', undefined, 'matrix-cells');
     rows.forEach((row, index) => {
@@ -250,8 +255,8 @@ function questionMatrix(run) {
       cell.type = 'button';
       cell.dataset.question = row.id;
       cell.setAttribute('aria-pressed', 'false');
-      cell.setAttribute('aria-label', row.text + ' Messy model ' + (correct[0] ? 'correct' : 'incorrect') +
-        '. Clean model ' + (correct[1] ? 'correct' : 'incorrect') + '.');
+      cell.setAttribute('aria-label', row.text + ' Before fixes: ' + (correct[0] ? 'correct' : 'incorrect') +
+        '. After fixes: ' + (correct[1] ? 'correct' : 'incorrect') + '.');
       cell.title = row.text;
       cell.append(element('span', String(index + 1)));
       for (const matched of correct) {
@@ -278,14 +283,14 @@ function renderRunQuestion() {
   const card = predictionCard(
     savedRun.before.predictions.find(row => row.id === question.id),
     savedRun.after.predictions.find(row => row.id === question.id),
-    'Model trained on messy data',
-    'Model trained on clean data',
+    'Learned from examples with mistakes',
+    'Learned from corrected examples',
   );
   const pair = savedRun.predictions[question.id];
   if (typeof pair.beforeRaw === 'string' || typeof pair.afterRaw === 'string') {
     const raw = element('details', undefined, 'raw-response');
     raw.append(element('summary', 'Read the raw responses'));
-    for (const [title, response] of [['Messy data', pair.beforeRaw], ['Clean data', pair.afterRaw]]) {
+    for (const [title, response] of [['With mistakes', pair.beforeRaw], ['After the fixes', pair.afterRaw]]) {
       if (typeof response === 'string') raw.append(element('p', title + ': ' + response));
     }
     card.append(raw);
@@ -301,8 +306,8 @@ function renderRun(run) {
     notice('run-results', 'Run pending', 'Browse the 36 evaluation questions now. Both models’ answers and scores will appear here once the checkpoints have been evaluated.');
   } else {
     const metrics = element('div', undefined, 'metrics run-scorecards');
-    metrics.append(runScorecard('Model trained on messy data', run.before),
-      runScorecard('Model trained on clean data', run.after));
+    metrics.append(runScorecard('With mistakes in the examples', run.before),
+      runScorecard('With corrected examples', run.after));
     const allMatched = EVALUATION.every(row => {
       const pair = run.predictions[row.id];
       return pair.before !== null && pair.before === pair.after;
@@ -310,9 +315,17 @@ function renderRun(run) {
     const changes = element('ul');
     changes.append(...run.changes.map(change => element('li', change)));
     const heading = $('run-answers').querySelector('h2');
-    heading.textContent = allMatched ? 'Same answer on every question' : 'How the predictions compare';
+    const allCorrect = allMatched && run.before.correctRoutes === run.before.routeCount &&
+      run.before.avoidedGuesses === run.before.ambiguousCount;
+    heading.textContent = allCorrect ? 'Both versions got every question right' :
+      allMatched ? 'Both versions gave the same answers' : 'Here’s how the answers compared';
     heading.classList.add('result-title');
-    $('run-results').replaceChildren(metrics, questionMatrix(run));
+    const testNote = 'We asked both versions the same ' + EVALUATION.length + ' questions they hadn’t trained on.';
+    $('run-results').replaceChildren(
+      element('p', allCorrect ? testNote + ' Fixing the labels didn’t raise the score on this test.' : testNote, 'score-note'),
+      metrics,
+      questionMatrix(run),
+    );
     $('run-context').replaceChildren(
       element('p', 'Base model: ' + run.baseModel, 'result-note'),
       element('p', run.summary, 'result-note'),
@@ -335,7 +348,7 @@ function showRunStep(id, focus = true) {
   next.hidden = index === runSteps.length - 1;
   if (!next.hidden) {
     next.dataset.next = runSteps[index + 1].id;
-    next.firstChild.textContent = index === 0 ? 'Review the recipe ' : 'Compare the model answers ';
+    next.firstChild.textContent = index === 0 ? 'See the training plan ' : 'Compare their answers ';
   }
   if (focus) runSteps[index].querySelector('h2').focus();
 }
@@ -488,13 +501,13 @@ document.querySelectorAll('[data-open-run]').forEach(button => {
     });
 
     if (!savedRun) {
-      notice('run-recipe-results', 'Loading the recipe', 'Checking for a saved proposal.');
+      notice('run-recipe-results', 'Loading the training plan', 'Looking for the settings AutoScientist proposed.');
       notice('run-results', 'Loading saved results', 'Checking for the AutoScientist run.');
     }
     runRequest ??= loadPublicJson('./autoscientist-run.json').then(parseRun);
     runRequest.then(renderRun).catch(() => {
       runRequest = undefined;
-      notice('run-recipe-results', 'Recipe unavailable', 'The saved run report could not be loaded.');
+      notice('run-recipe-results', 'Training plan unavailable', 'The saved run report could not be loaded.');
       notice('run-results', 'Results unavailable', 'The saved run report could not be loaded.');
     });
   });

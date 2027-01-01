@@ -300,3 +300,7 @@ select, input { padding: 9px 10px; border: 1px solid #aaa79b; border-radius: 5px
     animation: none;
   }
 }
+
+.recipe-details > summary { cursor: pointer; font-size: 13px; font-weight: 720; }
+.recipe-details .run-setting:first-of-type { margin-top: 12px; }
+.scorecard-line span { max-width: 22ch; }
