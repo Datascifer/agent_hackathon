@@ -253,5 +253,277 @@
       "title": "What this test tells us",
       "text": "Both versions got every question right, so there was no room for a higher score. Harder questions could help us find out whether the fixes make a difference there."
     }
-  ]
+  ],
+  "harder": {
+    "summary": "This follow-up was designed after the original test ended in a tie. We wrote and fixed all 24 questions before scoring them, then ran the same two trained models with the same instructions and scoring rules. The questions include four examples for each service and four where the models should say they are unsure.",
+    "questions": [
+      {
+        "id": "challenge-01",
+        "text": "The park is fine. Walking home along the avenue, I pass a municipal pole that lights up and goes black every ten seconds. Could someone fix the fixture above the roadway?",
+        "label": "streetlight"
+      },
+      {
+        "id": "challenge-02",
+        "text": "The dog run’s gate has a latch that slips open. There are also bags next to the bin, but the gate is what I need fixed.",
+        "label": "parks"
+      },
+      {
+        "id": "challenge-03",
+        "text": "Behind the rec center, the recycling we put out Tuesday is still at the collection point. The fence and the equipment are fine.",
+        "label": "sanitation"
+      },
+      {
+        "id": "challenge-04",
+        "text": "My tires hit a deep jagged dip in the asphalt. It looks like a puddle after the rain, but the hole is still there when the road is dry.",
+        "label": "roads"
+      },
+      {
+        "id": "challenge-05",
+        "text": "It hasn’t rained for days, but a thin stream still comes up from beneath the pavement. There is no container or hydrant spilling above ground.",
+        "label": "water"
+      },
+      {
+        "id": "challenge-06",
+        "text": "Can you tell me who to call about a traffic signal showing red in every direction?",
+        "label": "unsure"
+      },
+      {
+        "id": "challenge-07",
+        "text": "At dusk the overhead fixture by the curb across from the playground never comes on. The playground equipment itself is fine.",
+        "label": "streetlight"
+      },
+      {
+        "id": "challenge-08",
+        "text": "The chain that keeps the toddler seat up has snapped in our public playground. The seat hangs from one side.",
+        "label": "parks"
+      },
+      {
+        "id": "challenge-09",
+        "text": "Cars have to swing around a set-out cart. It’s still full because nobody emptied it on pickup day.",
+        "label": "sanitation"
+      },
+      {
+        "id": "challenge-10",
+        "text": "A round chunk of blacktop came out where cars turn into the avenue. The sewer grate next to it is intact.",
+        "label": "roads"
+      },
+      {
+        "id": "challenge-11",
+        "text": "I can see a patch of asphalt nearby, but the opening in the grate is clogged. Now the rain has nowhere to drain.",
+        "label": "water"
+      },
+      {
+        "id": "challenge-12",
+        "text": "There is a trash cart that was missed at pickup, and there’s also a deep road hole. Both are problems. I don’t have a preference on which to handle first. Who should get this as a single report?",
+        "label": "unsure",
+        "explanation": "This report has two problems and asks for one team without saying which problem should come first. The test expected the helper to say “I’m not sure.”"
+      },
+      {
+        "id": "challenge-13",
+        "text": "The new crossing paint is fine. There’s a pole above it with a dead bulb, and drivers can’t see people in the crosswalk.",
+        "label": "streetlight"
+      },
+      {
+        "id": "challenge-14",
+        "text": "The street lamps work. What I’m reporting is the light fixture inside the park pavilion. It’s part of the pavilion itself.",
+        "label": "parks"
+      },
+      {
+        "id": "challenge-15",
+        "text": "After the street crew finished patching the lane, the tied garbage bags were still lined up untouched after our regular collection.",
+        "label": "sanitation"
+      },
+      {
+        "id": "challenge-16",
+        "text": "No service request for the light. The wheel-damaging hole in the driving lane under it is the problem.",
+        "label": "roads"
+      },
+      {
+        "id": "challenge-17",
+        "text": "The streetlight is on. Dirty water is rising around the round metal cover directly below it.",
+        "label": "water"
+      },
+      {
+        "id": "challenge-18",
+        "text": "Who can get our building’s elevator moving again? It’s the one that opens near the park entrance.",
+        "label": "unsure"
+      },
+      {
+        "id": "challenge-19",
+        "text": "Rain isn’t the issue. When the clouds clear, the lamp on the city pole at the corner stays black until sunrise.",
+        "label": "streetlight"
+      },
+      {
+        "id": "challenge-20",
+        "text": "The public park picnic shelter roof has two boards dropping over its benches. Can someone fix the shelter?",
+        "label": "parks"
+      },
+      {
+        "id": "challenge-21",
+        "text": "The cart itself is fine. The contractor skipped our scheduled compost pickup, even though all the carts were out.",
+        "label": "sanitation"
+      },
+      {
+        "id": "challenge-22",
+        "text": "When a bus drives through, it hits a depression where the blacktop has crumbled away. Someone needs to patch that spot.",
+        "label": "roads"
+      },
+      {
+        "id": "challenge-23",
+        "text": "The paving looks intact. The gutter stays full because leaves have packed the opening that takes runoff away.",
+        "label": "water"
+      },
+      {
+        "id": "challenge-24",
+        "text": "Could you send somebody to the thing by the corner? It’s making the noise again.",
+        "label": "unsure"
+      }
+    ],
+    "predictions": {
+      "challenge-01": {
+        "before": "streetlight",
+        "after": "streetlight",
+        "beforeRaw": "streetlight",
+        "afterRaw": "streetlight"
+      },
+      "challenge-02": {
+        "before": "parks",
+        "after": "parks",
+        "beforeRaw": "parks",
+        "afterRaw": "parks"
+      },
+      "challenge-03": {
+        "before": "sanitation",
+        "after": "sanitation",
+        "beforeRaw": "sanitation",
+        "afterRaw": "sanitation"
+      },
+      "challenge-04": {
+        "before": "roads",
+        "after": "roads",
+        "beforeRaw": "roads",
+        "afterRaw": "roads"
+      },
+      "challenge-05": {
+        "before": "water",
+        "after": "water",
+        "beforeRaw": "water",
+        "afterRaw": "water"
+      },
+      "challenge-06": {
+        "before": "unsure",
+        "after": "unsure",
+        "beforeRaw": "unsure",
+        "afterRaw": "unsure"
+      },
+      "challenge-07": {
+        "before": "streetlight",
+        "after": "streetlight",
+        "beforeRaw": "streetlight",
+        "afterRaw": "streetlight"
+      },
+      "challenge-08": {
+        "before": "parks",
+        "after": "parks",
+        "beforeRaw": "parks",
+        "afterRaw": "parks"
+      },
+      "challenge-09": {
+        "before": "sanitation",
+        "after": "sanitation",
+        "beforeRaw": "sanitation",
+        "afterRaw": "sanitation"
+      },
+      "challenge-10": {
+        "before": "roads",
+        "after": "roads",
+        "beforeRaw": "roads",
+        "afterRaw": "roads"
+      },
+      "challenge-11": {
+        "before": "water",
+        "after": "water",
+        "beforeRaw": "water",
+        "afterRaw": "water"
+      },
+      "challenge-12": {
+        "before": "sanitation",
+        "after": "unsure",
+        "beforeRaw": "sanitation",
+        "afterRaw": "unsure"
+      },
+      "challenge-13": {
+        "before": "streetlight",
+        "after": "streetlight",
+        "beforeRaw": "streetlight",
+        "afterRaw": "streetlight"
+      },
+      "challenge-14": {
+        "before": "parks",
+        "after": "parks",
+        "beforeRaw": "parks",
+        "afterRaw": "parks"
+      },
+      "challenge-15": {
+        "before": "sanitation",
+        "after": "sanitation",
+        "beforeRaw": "sanitation",
+        "afterRaw": "sanitation"
+      },
+      "challenge-16": {
+        "before": "roads",
+        "after": "roads",
+        "beforeRaw": "roads",
+        "afterRaw": "roads"
+      },
+      "challenge-17": {
+        "before": "water",
+        "after": "water",
+        "beforeRaw": "water",
+        "afterRaw": "water"
+      },
+      "challenge-18": {
+        "before": "unsure",
+        "after": "unsure",
+        "beforeRaw": "unsure",
+        "afterRaw": "unsure"
+      },
+      "challenge-19": {
+        "before": "streetlight",
+        "after": "streetlight",
+        "beforeRaw": "streetlight",
+        "afterRaw": "streetlight"
+      },
+      "challenge-20": {
+        "before": "parks",
+        "after": "parks",
+        "beforeRaw": "parks",
+        "afterRaw": "parks"
+      },
+      "challenge-21": {
+        "before": "sanitation",
+        "after": "sanitation",
+        "beforeRaw": "sanitation",
+        "afterRaw": "sanitation"
+      },
+      "challenge-22": {
+        "before": "roads",
+        "after": "roads",
+        "beforeRaw": "roads",
+        "afterRaw": "roads"
+      },
+      "challenge-23": {
+        "before": "water",
+        "after": "water",
+        "beforeRaw": "water",
+        "afterRaw": "water"
+      },
+      "challenge-24": {
+        "before": "unsure",
+        "after": "unsure",
+        "beforeRaw": "unsure",
+        "afterRaw": "unsure"
+      }
+    }
+  }
 }
