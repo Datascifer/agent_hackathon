@@ -23,8 +23,8 @@
     <nav aria-label="Demo progress" class="progress">
       <ol>
         <li aria-current="step"><span>01</span> Intro</li>
-        <li><span>02</span> Baseline</li>
-        <li><span>03</span> Fix data</li>
+        <li><span>02</span> First try</li>
+        <li><span>03</span> Fix examples</li>
         <li><span>04</span> Compare</li>
         <li><span>05</span> AutoScientist</li>
       </ol>
@@ -36,10 +36,10 @@
           <p class="kicker"><span aria-hidden="true"></span> THE 311 DEMO</p>
           <h1 tabindex="-1">A streetlight<br>is out<span class="accent">.</span></h1>
           <p class="hero-question">Who should fix it?</p>
-          <p class="lede">Imagine you help route 311 requests. An AI helper learns where to send them by looking at examples. If those examples point to the wrong team, it can learn the same mistake.</p>
-          <p class="lede">See how the helper answers, fix a few examples, and see what changes.</p>
+          <p class="lede">Imagine you send reports from 311, the city’s help line, to the right team. An AI helper can learn that job from examples. When an example names the wrong team, the helper can learn the same mistake.</p>
+          <p class="lede">Try the helper, fix a few examples, and see if its answers change.</p>
           <button id="start" class="button primary" type="button">See how it answers <span aria-hidden="true">→</span></button>
-          <button class="button text-button" type="button" data-open-run>Go to AutoScientist <span aria-hidden="true">→</span></button>
+          <button class="button text-button" type="button" data-open-run>See what AutoScientist did <span aria-hidden="true">→</span></button>
         </div>
         <figure class="hero-visual">
           <img src="./assets/streetlight.webp" alt="An unlit streetlight on a brownstone-lined street at dusk" width="900" height="860" fetchpriority="high">
@@ -49,7 +49,7 @@
     </section>
     <section id="baseline" class="step workbench" hidden>
       <h1 tabindex="-1">Where did it go?</h1>
-      <p class="lede">The helper learned from 150 examples. Here’s how it handled the streetlight report and the rest of the test set.</p>
+      <p class="lede">The helper learned from 150 examples. Here’s where it sent the streetlight report and how it did on other requests.</p>
       <div class="report">
         <span>311 REQUEST</span>
         <blockquote class="sample-report"></blockquote>
@@ -82,15 +82,15 @@
       <h1 tabindex="-1">What changed?</h1>
       <p id="comparison-summary" class="lede"></p>
       <div id="scores" class="metrics"></div>
-      <h2 class="section-title">Five test requests</h2>
+      <h2 class="section-title">Five requests we used to test it</h2>
       <div id="comparison-cases" class="cases"></div>
       <details class="try-box">
         <summary>Try your own 311 question</summary>
         <form id="try-form">
-          <label for="question">Describe a problem for the browser helper.</label>
+          <label for="question">Describe a problem for the 311 helper.</label>
           <div class="try-controls">
             <input id="question" type="text" maxlength="280" required placeholder="e.g. The garbage truck skipped our block">
-            <button type="submit" class="button secondary">Route this request</button>
+            <button type="submit" class="button secondary">Find the right team</button>
           </div>
           <p id="try-result" class="try-result" role="status"></p>
         </form>
@@ -102,7 +102,7 @@
     </section>
     <section id="autoscientist" class="step workbench" hidden>
       <h1 tabindex="-1">Inside AutoScientist.</h1>
-      <p class="lede">AutoScientist uses the training data to propose a model and a recipe for adapting it. Follow the same 311 task from examples to held-out answers.</p>
+      <p class="lede">We used AutoScientist to teach a larger AI the same 311 job. Watch what happens when it learns from two sets of examples: one with mistakes and one with those mistakes fixed.</p>
       <div class="replay-toolbar">
         <div>
           <h2>Replay the experiment</h2>
@@ -111,33 +111,33 @@
         <button class="button replay-button" id="play-run" type="button" disabled>Play replay</button>
       </div>
       <nav class="run-nav" aria-label="AutoScientist walkthrough">
-        <button type="button" data-run-step="run-data" aria-current="step"><span>01</span> Training data</button>
-        <button type="button" data-run-step="run-recipe"><span>02</span> Recipe</button>
-        <button type="button" data-run-step="run-answers"><span>03</span> Model answers</button>
+        <button type="button" data-run-step="run-data" aria-current="step"><span>01</span> Examples</button>
+        <button type="button" data-run-step="run-recipe"><span>02</span> Training plan</button>
+        <button type="button" data-run-step="run-answers"><span>03</span> Results</button>
       </nav>
       <section id="run-data" class="run-step">
-        <h2 class="section-title" tabindex="-1">See what changed in the data</h2>
+        <h2 class="section-title" tabindex="-1">What did we fix?</h2>
         <p id="run-data-summary" class="score-note" role="status">Loading the prepared training examples.</p>
         <div class="select-wrap run-select">
-          <label for="run-example">Explore a repaired example</label>
+          <label for="run-example">Pick an example to see the fix</label>
           <select id="run-example" disabled></select>
         </div>
         <div id="run-example-card" aria-live="polite"></div>
         <p class="score-note">
-          <a href="https://github.com/Datascifer/agent_hackathon/blob/main/experiments/autoscientist-311/train-messy.jsonl">Messy dataset</a>
-          · <a href="https://github.com/Datascifer/agent_hackathon/blob/main/experiments/autoscientist-311/train-clean.jsonl">Clean dataset</a>
+          <a href="https://github.com/Datascifer/agent_hackathon/blob/main/experiments/autoscientist-311/train-messy.jsonl">All examples with mistakes</a>
+          · <a href="https://github.com/Datascifer/agent_hackathon/blob/main/experiments/autoscientist-311/train-clean.jsonl">All corrected examples</a>
         </p>
       </section>
       <section id="run-recipe" class="run-step" hidden>
-        <h2 class="section-title" tabindex="-1">Review the training recipe</h2>
-        <p class="score-note">See the starting model and the settings AutoScientist proposed for each run.</p>
+        <h2 class="section-title" tabindex="-1">What did AutoScientist do?</h2>
+        <p class="score-note">AutoScientist looked at the examples and suggested how the AI should learn from them.</p>
         <div id="run-recipe-results" aria-live="polite"></div>
       </section>
       <section id="run-answers" class="run-step" hidden>
-        <h2 class="section-title" tabindex="-1">Compare the models’ answers</h2>
+        <h2 class="section-title" tabindex="-1">Did the fixes change the answers?</h2>
         <div id="run-results" aria-live="polite"></div>
         <div class="select-wrap run-select">
-          <label for="run-question">Choose a held-out question</label>
+          <label for="run-question">Pick a question to compare</label>
           <select id="run-question"></select>
         </div>
         <div id="run-question-card" aria-live="polite"></div>
@@ -147,7 +147,7 @@
         </details>
       </section>
       <div class="actions">
-        <button class="button primary" id="next-run-step" type="button">Review the recipe <span aria-hidden="true">→</span></button>
+        <button class="button primary" id="next-run-step" type="button">See the training plan <span aria-hidden="true">→</span></button>
         <button class="button secondary" type="button" data-go="compare" id="back-to-results">← Back to your results</button>
         <button class="button secondary" id="restart" type="button">Start over</button>
       </div>
